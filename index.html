@@ -231,7 +231,7 @@
             <p>LiteLLM router config, prompt caching templates, and break-even spreadsheet (pay what you want, suggested $5).</p>
           </div>
           <div class="bridge-actions">
-            <a id="cta-gumroad-kit" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+            <a id="cta-gumroad-kit" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-hero-cta">
               Get the AI API Cost-Killer Kit ($0+ PWYW)
             </a>
           </div>
@@ -495,7 +495,7 @@
           <p class="field-hint">Grab the $0+ PWYW Cost-Killer Kit on Gumroad or pull the raw daily JSON snapshot directly.</p>
         </div>
         <div class="bridge-actions">
-          <a id="cta-footer-gumroad" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+          <a id="cta-footer-gumroad" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-hero-cta">
             Get Kit &amp; Updates on Gumroad ($0+)
           </a>
           <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">
@@ -516,6 +516,36 @@
     </div>
   </footer>
 
+  <div class="mobile-sticky-verdict" id="mobile-sticky-verdict" aria-live="polite">
+    <a href="#api-verdict" class="mobile-verdict-link">
+      <span class="mobile-verdict-text" id="mobile-verdict-text">Calculating break-even...</span>
+      <span class="savings-pill mono mobile-verdict-pill" id="mobile-verdict-pill">Save $0.00/mo</span>
+    </a>
+  </div>
+
   <script src="app.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var srcHead = document.getElementById("verdict-headline");
+      var srcSave = document.getElementById("verdict-savings");
+      var dstText = document.getElementById("mobile-verdict-text");
+      var dstPill = document.getElementById("mobile-verdict-pill");
+      var bar = document.getElementById("mobile-sticky-verdict");
+      var apiPanel = document.getElementById("panel-api");
+      if (!srcHead || !srcSave || !dstText || !dstPill || !bar || !apiPanel) return;
+
+      function syncStickyVerdict() {
+        dstText.textContent = srcHead.textContent;
+        dstPill.textContent = srcSave.textContent;
+        bar.hidden = apiPanel.hasAttribute("hidden");
+      }
+
+      var obs = new MutationObserver(syncStickyVerdict);
+      obs.observe(srcHead, { childList: true, characterData: true, subtree: true });
+      obs.observe(srcSave, { childList: true, characterData: true, subtree: true });
+      obs.observe(apiPanel, { attributes: true, attributeFilter: ["hidden"] });
+      syncStickyVerdict();
+    });
+  </script>
 </body>
 </html>

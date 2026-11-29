@@ -343,26 +343,49 @@ body {
   border-color: var(--border-strong);
 }
 
+.btn-hero-cta {
+  padding: 14px 20px;
+  min-height: 46px;
+  font-size: 14.5px;
+  font-weight: 800;
+  background: #22C55E;
+  color: #020617;
+  border: 2px solid #111827;
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+}
+
+.btn-hero-cta:hover {
+  background: #4ADE80;
+  color: #020617;
+  border-color: #111827;
+  box-shadow: 5px 5px 0px var(--shadow-ink);
+}
+
 .btn-secondary {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent-border);
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 .btn-secondary:hover {
-  background: var(--accent);
-  color: var(--accent-on);
+  background: var(--surface-recessed);
+  border-color: var(--border-strong);
+  box-shadow: 2px 2px 0px var(--shadow-ink);
 }
 
 .btn-ghost {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 .btn-ghost:hover {
   background: var(--surface-recessed);
+  color: var(--text);
   border-color: var(--border-strong);
+  box-shadow: 2px 2px 0px var(--shadow-ink);
 }
 
 /* Main & Hero */
@@ -1571,6 +1594,15 @@ body {
   text-underline-offset: 3px;
 }
 
+/* Mobile Sticky Verdict Bar (hidden on desktop) */
+.mobile-sticky-verdict {
+  display: none;
+}
+
+.mobile-sticky-verdict[hidden] {
+  display: none !important;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .workspace-grid,
@@ -1579,6 +1611,56 @@ body {
   .breakeven-grid,
   .vram-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-sticky-verdict {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: var(--surface);
+    border-top: 2px solid var(--border-strong);
+    box-shadow: 0 -4px 0px var(--shadow-ink);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-verdict-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .mobile-verdict-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-verdict-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .site-footer {
+    padding-bottom: 92px;
+  }
+
+  .btn-hero-cta {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
   }
 }
 
