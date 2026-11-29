@@ -12,8 +12,8 @@
   <meta property="og:url" content="https://computeledger.pages.dev/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b10'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%2310b981' stroke-width='1.5'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%2310b981'/%3E%3Crect x='14' y='12' width='4' height='13' rx='1' fill='%2334d399'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%2306b6d4'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/watermark_150.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,14 +21,11 @@
     <div class="container header-inner">
       <div class="brand-group">
         <a href="#panel-api" class="brand-mark" aria-label="ComputeLedger Home">
-          <svg class="brand-svg" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect width="28" height="28" rx="7" class="brand-bg"/>
-            <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="6.25" class="brand-stroke" stroke-width="1.5"/>
-            <rect x="6" y="15" width="3.5" height="7" rx="1" fill="var(--accent)"/>
-            <rect x="12.25" y="10.5" width="3.5" height="11.5" rx="1" fill="var(--accent-bright)"/>
-            <rect x="18.5" y="6" width="3.5" height="16" rx="1" fill="var(--cyan)"/>
-          </svg>
+          <img src="assets/avatar_B_devroom_fox.png" alt="Silicon Ledger Fox Avatar" class="brand-avatar" width="32" height="32">
           <span class="brand-name">ComputeLedger</span>
+        </a>
+        <a href="https://youtube.com/@siliconledgerhq" target="_blank" rel="noopener noreferrer" class="sl-badge mono" title="Silicon Ledger on YouTube">
+          by Silicon Ledger
         </a>
         <div class="status-pill" aria-live="polite">
           <span class="status-dot" aria-hidden="true"></span>
@@ -157,7 +154,10 @@
               <h2 id="verdict-headline">Calculating break-even...</h2>
               <p id="verdict-detail">Adjust sliders to compare flat-rate plans against direct API pricing.</p>
             </div>
-            <div class="savings-pill mono" id="verdict-savings">Save $0.00/mo</div>
+            <div class="savings-callout">
+              <img src="assets/robot_cheer.png" alt="" class="pixel-robot-icon" width="26" height="26" aria-hidden="true">
+              <div class="savings-pill mono" id="verdict-savings">Save $0.00/mo</div>
+            </div>
           </div>
 
           <div class="verdict-metrics">
