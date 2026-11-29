@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComputeLedger - AI API vs Subscription &amp; Cloud GPU Ledger</title>
+  <meta name="description" content="Calculate whether Claude Pro, ChatGPT Plus, or Cursor Pro beats Direct API, compare live cloud GPU hourly rates, and check 8GB VRAM local LLM fit.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='monospace' font-size='14' font-weight='bold'%3ECL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#api-calc" class="brand-mark" aria-label="ComputeLedger Home">
+          <span class="brand-icon" aria-hidden="true">CL</span>
+          <span class="brand-name">ComputeLedger</span>
+        </a>
+        <span class="status-pill" id="updated-pill">Data updated: loading...</span>
+      </div>
+      <div class="header-actions">
+        <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">Download pricing.json</a>
+        <button type="button" id="theme-toggle" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="intro-bar">
+      <div>
+        <h1 class="page-title">AI Compute &amp; API Cost Ledger</h1>
+        <p class="page-subtitle">Transparent math for developer API bills, cloud GPU rentals, and local 8GB VRAM limits.</p>
+      </div>
+      <nav class="tab-nav" role="tablist" aria-label="ComputeLedger Calculators">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-api" id="tab-api" data-tab="api">
+          1. Sub vs API Calculator
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-gpu" id="tab-gpu" data-tab="gpu">
+          2. Cloud GPU Tracker
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-vram" id="tab-vram" data-tab="vram">
+          3. 8GB VRAM Survival Guide
+        </button>
+      </nav>
+    </section>
+
+    <!-- TAB 1: SUBSCRIPTION VS API CALCULATOR -->
+    <section id="panel-api" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-api">
+      <div class="panel-grid">
+        <div class="card controls-card">
+          <div class="card-header">
+            <h2>Your Monthly Usage Profile</h2>
+            <div class="preset-group" aria-label="Usage Presets">
+              <button type="button" class="btn btn-chip" data-preset="light">Light Dev</button>
+              <button type="button" class="btn btn-chip is-selected" data-preset="daily">Daily Coder</button>
+              <button type="button" class="btn btn-chip" data-preset="heavy">Heavy Agent</button>
+            </div>
+          </div>
+
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="slider-messages">Daily messages / requests</label>
+                <span class="mono-val" id="val-messages">45</span>
+              </div>
+              <input type="range" id="slider-messages" min="5" max="300" step="5" value="45">
+              <div class="slider-bounds"><span>5/day</span><span>300/day</span></div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="slider-input">Average input tokens / request</label>
+                <span class="mono-val" id="val-input">6,000</span>
+              </div>
+              <input type="range" id="slider-input" min="500" max="50000" step="500" value="6000">
+              <div class="slider-bounds"><span>500</span><span>50,000</span></div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="slider-output">Average output tokens / request</label>
+                <span class="mono-val" id="val-output">900</span>
+              </div>
+              <input type="range" id="slider-output" min="100" max="8000" step="100" value="900">
+              <div class="slider-bounds"><span>100</span><span>8,000</span></div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="slider-cache">Prompt caching hit rate</label>
+                <span class="mono-val" id="val-cache">40%</span>
+              </div>
+              <input type="range" id="slider-cache" min="0" max="80" step="5" value="40">
+              <div class="slider-bounds"><span>0% (no cache)</span><span>80%</span></div>
+            </div>
+          </div>
+
+          <div class="usage-summary-strip">
+            <div>
+              <span class="meta-label">Monthly requests</span>
+              <strong class="mono-val" id="summary-reqs">1,350</strong>
+            </div>
+            <div>
+              <span class="meta-label">Input tokens / mo</span>
+              <strong class="mono-val" id="summary-in">8.10M</strong>
+            </div>
+            <div>
+              <span class="meta-label">Output tokens / mo</span>
+              <strong class="mono-val" id="summary-out">1.22M</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-column">
+          <div class="verdict-banner" id="api-verdict">
+            <div class="verdict-main">
+              <span class="verdict-kicker">Monthly Break-Even Verdict</span>
+              <h3 id="verdict-headline">Calculating...</h3>
+              <p id="verdict-detail">Adjust sliders to compare fixed plans against direct API rates.</p>
+            </div>
+            <div class="verdict-badge" id="verdict-savings">Save $0.00/mo</div>
+          </div>
+
+          <!-- Mandatory Cash-Conversion Bridges -->
+          <div class="bridge-grid">
+            <div class="bridge-card bridge-kit">
+              <div class="bridge-text">
+                <span class="bridge-tag">Cost-Killer Kit</span>
+                <p>LiteLLM router config, prompt caching templates, and break-even spreadsheet.</p>
+              </div>
+              <div class="bridge-actions">
+                <a id="cta-gumroad-kit" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+                  Get the AI API Cost-Killer Kit ($9)
+                </a>
+                <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">
+                  Download free pricing.json
+                </a>
+              </div>
+            </div>
+
+            <div class="bridge-card bridge-gpu">
+              <div class="bridge-text">
+                <span class="bridge-tag">Self-Host Alternative</span>
+                <p>Cut API bill up to 70%: Self-host Qwen/DeepSeek from $0.25/hr -&gt;</p>
+              </div>
+              <div class="bridge-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="jump-to-gpu">Compare Cloud GPUs</button>
+                <a id="cta-bridge-vultr" href="https://www.vultr.com/?ref=9938928-9J" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
+                  Claim $300 on Vultr
+                </a>
+                <a id="cta-bridge-vast" href="https://cloud.vast.ai/?ref_id=885736" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
+                  Rent on Vast.ai
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Fixed Subscriptions (Monthly)</h3>
+            <span class="meta-label">Flat-rate plans</span>
+          </div>
+          <div id="sub-cards" class="ledger-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Direct API Cost (Same Usage)</h3>
+            <span class="meta-label">Sorted lowest to highest</span>
+          </div>
+          <div id="api-cards" class="ledger-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLOUD GPU PRICE TRACKER & LOCAL BREAK-EVEN -->
+    <section id="panel-gpu" class="tab-panel" role="tabpanel" aria-labelledby="tab-gpu" hidden>
+      <div class="card">
+        <div class="card-header gpu-toolbar">
+          <div>
+            <h2>Cloud GPU Hourly Price Tracker</h2>
+            <p class="meta-label">Compare RTX 3090, RTX 4090, L40S, A100, and H100 across 5 providers.</p>
+          </div>
+          <div class="filter-controls">
+            <label class="sr-only" for="gpu-filter">Filter by GPU</label>
+            <select id="gpu-filter" class="select-input">
+              <option value="all">All GPUs</option>
+              <option value="RTX 3090 24GB">RTX 3090 24GB</option>
+              <option value="RTX 4090 24GB">RTX 4090 24GB</option>
+              <option value="L40S 48GB">L40S 48GB</option>
+              <option value="A100 80GB">A100 80GB</option>
+              <option value="H100 80GB">H100 80GB</option>
+            </select>
+            <label class="sr-only" for="provider-filter">Filter by Provider</label>
+            <select id="provider-filter" class="select-input">
+              <option value="all">All Providers</option>
+              <option value="Vast.ai">Vast.ai</option>
+              <option value="Vultr">Vultr</option>
+              <option value="RunPod">RunPod</option>
+              <option value="Lambda">Lambda</option>
+              <option value="Modal">Modal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ledger-table" id="gpu-table">
+            <thead>
+              <tr>
+                <th><button type="button" class="sort-btn" data-sort="gpu">GPU Model</button></th>
+                <th><button type="button" class="sort-btn" data-sort="vram_gb">VRAM</button></th>
+                <th><button type="button" class="sort-btn" data-sort="provider">Provider</button></th>
+                <th>Tier</th>
+                <th><button type="button" class="sort-btn is-sorted" data-sort="hourly_usd">Hourly ($/hr)</button></th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="gpu-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card breakeven-card">
+        <div class="card-header">
+          <div>
+            <h2>Buy Local GPU vs Rent Cloud Break-Even</h2>
+            <p class="meta-label">Find out how many months it takes for a local card purchase to beat hourly cloud rental.</p>
+          </div>
+        </div>
+        <div class="breakeven-grid">
+          <div class="breakeven-inputs">
+            <div class="input-group">
+              <label for="be-card-price">GPU / Rig Price ($ USD)</label>
+              <input type="number" id="be-card-price" min="200" max="30000" step="50" value="1800" class="text-input mono-val">
+            </div>
+            <div class="input-group">
+              <label for="be-hours-day">Active GPU Hours / Day</label>
+              <input type="number" id="be-hours-day" min="0.5" max="24" step="0.5" value="4" class="text-input mono-val">
+            </div>
+            <div class="input-group">
+              <label for="be-kwh">Electricity Rate ($/kWh)</label>
+              <input type="number" id="be-kwh" min="0.02" max="1.0" step="0.01" value="0.16" class="text-input mono-val">
+            </div>
+            <div class="input-group">
+              <label for="be-cloud-rate">Comparable Cloud Rate ($/hr)</label>
+              <input type="number" id="be-cloud-rate" min="0.10" max="10.0" step="0.05" value="0.25" class="text-input mono-val">
+            </div>
+          </div>
+          <div class="breakeven-output" id="be-output">
+            <div class="be-stat">
+              <span class="meta-label">Payback Period</span>
+              <strong class="mono-val be-big" id="be-months">0.0 months</strong>
+            </div>
+            <div class="be-stat">
+              <span class="meta-label">Monthly Cloud Spend</span>
+              <strong class="mono-val" id="be-cloud-mo">$0.00</strong>
+            </div>
+            <div class="be-stat">
+              <span class="meta-label">Monthly Power Cost (350W)</span>
+              <strong class="mono-val" id="be-power-mo">$0.00</strong>
+            </div>
+            <p class="be-verdict" id="be-verdict"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 8GB VRAM LOCAL LLM SURVIVAL GUIDE -->
+    <section id="panel-vram" class="tab-panel" role="tabpanel" aria-labelledby="tab-vram" hidden>
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>8GB VRAM Local LLM Quick-Check</h2>
+              <p class="meta-label">Built for RTX 3070, RTX 4060, and 8GB laptop GPUs.</p>
+            </div>
+          </div>
+
+          <div class="vram-form">
+            <div class="input-group">
+              <label for="vram-model">Model</label>
+              <select id="vram-model" class="select-input"></select>
+            </div>
+
+            <div class="input-group">
+              <label for="vram-quant">Quantization</label>
+              <select id="vram-quant" class="select-input">
+                <option value="Q4_K_M" selected>Q4_K_M (4.5-bit, recommended)</option>
+                <option value="Q5_K_M">Q5_K_M (5.5-bit, higher accuracy)</option>
+                <option value="Q8_0">Q8_0 (8-bit, near lossless)</option>
+                <option value="FP16">FP16 (16-bit full weights)</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="vram-ctx">Context Length</label>
+              <select id="vram-ctx" class="select-input">
+                <option value="4">4K tokens (4,096)</option>
+                <option value="8" selected>8K tokens (8,192)</option>
+                <option value="32">32K tokens (32,768)</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="vram-note" id="vram-usecase"></p>
+        </div>
+
+        <div class="results-column">
+          <div class="card vram-result-card">
+            <div class="vram-total-row">
+              <div>
+                <span class="meta-label">Estimated Total VRAM Needed</span>
+                <div class="vram-total-val mono-val" id="vram-needed">0.0 GB</div>
+              </div>
+              <div class="vram-breakdown mono-val" id="vram-breakdown">
+                Weights: 0.0 GB + KV Cache: 0.0 GB + Overhead: 0.6 GB
+              </div>
+            </div>
+
+            <div class="tier-grid" id="vram-tiers"></div>
+
+            <div class="vram-alert" id="vram-overflow-banner" hidden>
+              <div>
+                <strong>Exceeds 8GB VRAM - Rent a 24GB GPU on Vast.ai</strong>
+                <p>Run this model cleanly without offloading to slow system RAM.</p>
+              </div>
+              <div class="bridge-actions">
+                <a id="cta-vram-vast" href="https://cloud.vast.ai/?ref_id=885736" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+                  Rent 24GB GPU on Vast.ai
+                </a>
+                <a id="cta-vram-vultr" href="https://www.vultr.com/?ref=9938928-9J" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-secondary btn-sm">
+                  Or claim $300 free credit on Vultr
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="alert-box">
+        <div>
+          <strong>Weekly GPU &amp; API Price Drop Alerts</strong>
+          <p class="meta-label">Get notified when H100, 4090, or flagship API token rates drop.</p>
+        </div>
+        <form class="alert-form" id="alert-form">
+          <label for="alert-email" class="sr-only">Email address</label>
+          <input type="email" id="alert-email" placeholder="you@company.com" required class="text-input">
+          <button type="submit" class="btn btn-primary btn-sm">Notify me</button>
+        </form>
+        <span class="meta-label" id="alert-status" aria-live="polite"></span>
+      </div>
+
+      <div class="footer-meta">
+        <p class="disclosure">
+          Some links are affiliate links; if you deploy through them we may earn a commission at no extra cost to you.
+        </p>
+        <div class="footer-links">
+          <a href="data/pricing.json" download="pricing.json">Open Data (pricing.json)</a>
+          <a href="https://www.vultr.com/?ref=9938926" target="_blank" rel="sponsored noopener noreferrer">Vultr Linking</a>
+          <a href="https://runpod.io?ref=0byo2nvv" target="_blank" rel="sponsored noopener noreferrer">RunPod</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

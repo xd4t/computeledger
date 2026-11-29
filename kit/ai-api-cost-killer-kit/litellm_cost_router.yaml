@@ -1,0 +1,52 @@
+# LiteLLM Cost-Killer Router Config
+# Routes simple/boilerplate requests to low-cost models and reserves frontier models for complex coding.
+
+model_list:
+  - model_name: cheap-fast
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 60
+
+  - model_name: cheap-fast
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+      rpm: 120
+
+  - model_name: coding-frontier
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+      rpm: 40
+
+  - model_name: reasoning-budget
+    litellm_params:
+      model: deepseek/deepseek-reasoner
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 30
+
+  - model_name: local-fallback
+    litellm_params:
+      model: ollama/qwen2.5:7b
+      api_base: http://127.0.0.1:11434
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 60
+  fallbacks:
+    - coding-frontier: ["reasoning-budget", "cheap-fast"]
+    - cheap-fast: ["local-fallback"]
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  cache: true
+  cache_params:
+    type: local
+
+general_settings:
+  max_budget: 25.00
+  budget_duration: 30d
+  alerting: ["slack"]

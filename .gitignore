@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+qa_screenshots/
+.DS_Store
+Thumbs.db

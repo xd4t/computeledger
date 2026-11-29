@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0.0",
+  "updated_utc": "2026-11-29T08:30:00Z",
+  "source": "ComputeLedger Verified Baseline",
+  "subscriptions": [
+    {
+      "id": "claude_pro",
+      "name": "Claude Pro",
+      "provider": "Anthropic",
+      "monthly_usd": 20.0,
+      "notes": "Fixed monthly plan, usage caps apply during peak hours"
+    },
+    {
+      "id": "claude_max_100",
+      "name": "Claude Max ($100)",
+      "provider": "Anthropic",
+      "monthly_usd": 100.0,
+      "notes": "5x Pro usage allowance"
+    },
+    {
+      "id": "claude_max_200",
+      "name": "Claude Max ($200)",
+      "provider": "Anthropic",
+      "monthly_usd": 200.0,
+      "notes": "20x Pro usage allowance"
+    },
+    {
+      "id": "chatgpt_plus",
+      "name": "ChatGPT Plus",
+      "provider": "OpenAI",
+      "monthly_usd": 20.0,
+      "notes": "Fixed monthly plan with GPT-4o access"
+    },
+    {
+      "id": "cursor_pro",
+      "name": "Cursor Pro",
+      "provider": "Cursor",
+      "monthly_usd": 20.0,
+      "notes": "500 fast premium requests per month"
+    }
+  ],
+  "llm_apis": [
+    {
+      "id": "claude-sonnet-4",
+      "name": "Claude Sonnet 4",
+      "provider": "Anthropic",
+      "openrouter_id": "anthropic/claude-sonnet-4",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3
+    },
+    {
+      "id": "claude-3.7-sonnet",
+      "name": "Claude 3.7 Sonnet",
+      "provider": "Anthropic",
+      "openrouter_id": "anthropic/claude-3.7-sonnet",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3
+    },
+    {
+      "id": "claude-3.5-haiku",
+      "name": "Claude 3.5 Haiku",
+      "provider": "Anthropic",
+      "openrouter_id": "anthropic/claude-3.5-haiku",
+      "input_per_1m": 0.8,
+      "output_per_1m": 4.0,
+      "cached_input_per_1m": 0.08
+    },
+    {
+      "id": "gpt-4o",
+      "name": "GPT-4o",
+      "provider": "OpenAI",
+      "openrouter_id": "openai/gpt-4o",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 1.25
+    },
+    {
+      "id": "gpt-4o-mini",
+      "name": "GPT-4o-mini",
+      "provider": "OpenAI",
+      "openrouter_id": "openai/gpt-4o-mini",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.075
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro",
+      "provider": "Google",
+      "openrouter_id": "google/gemini-2.5-pro",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.31
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "name": "Gemini 2.5 Flash",
+      "provider": "Google",
+      "openrouter_id": "google/gemini-2.5-flash",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.0375
+    },
+    {
+      "id": "deepseek-v3",
+      "name": "DeepSeek V3",
+      "provider": "DeepSeek",
+      "openrouter_id": "deepseek/deepseek-chat",
+      "input_per_1m": 0.27,
+      "output_per_1m": 1.1,
+      "cached_input_per_1m": 0.07
+    },
+    {
+      "id": "deepseek-r1",
+      "name": "DeepSeek R1",
+      "provider": "DeepSeek",
+      "openrouter_id": "deepseek/deepseek-r1",
+      "input_per_1m": 0.55,
+      "output_per_1m": 2.19,
+      "cached_input_per_1m": 0.14
+    }
+  ],
+  "cloud_gpus": [
+    {
+      "gpu": "RTX 3090 24GB",
+      "vram_gb": 24,
+      "provider": "Vast.ai",
+      "hourly_usd": 0.14,
+      "tier": "Marketplace Spot/On-Demand",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    },
+    {
+      "gpu": "RTX 3090 24GB",
+      "vram_gb": 24,
+      "provider": "RunPod",
+      "hourly_usd": 0.22,
+      "tier": "Community Cloud",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "RTX 4090 24GB",
+      "vram_gb": 24,
+      "provider": "Vast.ai",
+      "hourly_usd": 0.25,
+      "tier": "Marketplace On-Demand",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    },
+    {
+      "gpu": "RTX 4090 24GB",
+      "vram_gb": 24,
+      "provider": "RunPod",
+      "hourly_usd": 0.34,
+      "tier": "Community Cloud",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "RTX 4090 24GB",
+      "vram_gb": 24,
+      "provider": "Modal",
+      "hourly_usd": 0.59,
+      "tier": "Serverless (L4/T4/A10G eq.)",
+      "affiliate_key": "vastai",
+      "cta_label": "Compare on Vast.ai"
+    },
+    {
+      "gpu": "L40S 48GB",
+      "vram_gb": 48,
+      "provider": "Vast.ai",
+      "hourly_usd": 0.48,
+      "tier": "Marketplace On-Demand",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    },
+    {
+      "gpu": "L40S 48GB",
+      "vram_gb": 48,
+      "provider": "RunPod",
+      "hourly_usd": 0.79,
+      "tier": "Secure Cloud",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "L40S 48GB",
+      "vram_gb": 48,
+      "provider": "Vultr",
+      "hourly_usd": 1.15,
+      "tier": "Cloud GPU ($300 Credit)",
+      "affiliate_key": "vultr",
+      "cta_label": "Claim $300 on Vultr"
+    },
+    {
+      "gpu": "A100 80GB",
+      "vram_gb": 80,
+      "provider": "Vast.ai",
+      "hourly_usd": 0.75,
+      "tier": "Marketplace On-Demand",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    },
+    {
+      "gpu": "A100 80GB",
+      "vram_gb": 80,
+      "provider": "RunPod",
+      "hourly_usd": 1.19,
+      "tier": "Community Cloud",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "A100 80GB",
+      "vram_gb": 80,
+      "provider": "Lambda",
+      "hourly_usd": 1.29,
+      "tier": "On-Demand Cloud",
+      "affiliate_key": "vultr",
+      "cta_label": "Try Vultr ($300 Credit)"
+    },
+    {
+      "gpu": "A100 80GB",
+      "vram_gb": 80,
+      "provider": "Vultr",
+      "hourly_usd": 1.65,
+      "tier": "Dedicated Cloud GPU",
+      "affiliate_key": "vultr",
+      "cta_label": "Claim $300 on Vultr"
+    },
+    {
+      "gpu": "A100 80GB",
+      "vram_gb": 80,
+      "provider": "Modal",
+      "hourly_usd": 2.10,
+      "tier": "Serverless Per-Second",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "H100 80GB",
+      "vram_gb": 80,
+      "provider": "Vast.ai",
+      "hourly_usd": 1.49,
+      "tier": "Marketplace SXM/PCIe",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    },
+    {
+      "gpu": "H100 80GB",
+      "vram_gb": 80,
+      "provider": "RunPod",
+      "hourly_usd": 1.99,
+      "tier": "Community Cloud",
+      "affiliate_key": "runpod",
+      "cta_label": "Deploy on RunPod"
+    },
+    {
+      "gpu": "H100 80GB",
+      "vram_gb": 80,
+      "provider": "Lambda",
+      "hourly_usd": 2.49,
+      "tier": "On-Demand PCIe",
+      "affiliate_key": "vultr",
+      "cta_label": "Try Vultr ($300 Credit)"
+    },
+    {
+      "gpu": "H100 80GB",
+      "vram_gb": 80,
+      "provider": "Vultr",
+      "hourly_usd": 2.99,
+      "tier": "HGX Dedicated ($300 Credit)",
+      "affiliate_key": "vultr",
+      "cta_label": "Claim $300 on Vultr"
+    },
+    {
+      "gpu": "H100 80GB",
+      "vram_gb": 80,
+      "provider": "Modal",
+      "hourly_usd": 3.95,
+      "tier": "Serverless Per-Second",
+      "affiliate_key": "vastai",
+      "cta_label": "Rent on Vast.ai"
+    }
+  ],
+  "local_models": [
+    {
+      "id": "gemma-3-4b",
+      "name": "Gemma 3 4B",
+      "params_b": 4.0,
+      "kv_gb_per_1k": 0.045,
+      "use_case": "Fast local chat, summaries, edge tasks"
+    },
+    {
+      "id": "qwen-2.5-7b",
+      "name": "Qwen 2.5 7B",
+      "params_b": 7.6,
+      "kv_gb_per_1k": 0.055,
+      "use_case": "General coding, JSON extraction, 8GB sweet spot"
+    },
+    {
+      "id": "deepseek-r1-7b",
+      "name": "DeepSeek-R1-Distill 7B",
+      "params_b": 7.6,
+      "kv_gb_per_1k": 0.055,
+      "use_case": "Step-by-step reasoning on 8GB VRAM"
+    },
+    {
+      "id": "llama-3.1-8b",
+      "name": "Llama 3.1 8B",
+      "params_b": 8.0,
+      "kv_gb_per_1k": 0.125,
+      "use_case": "All-purpose assistant, strong instruction following"
+    },
+    {
+      "id": "deepseek-r1-8b",
+      "name": "DeepSeek-R1-Distill 8B",
+      "params_b": 8.0,
+      "kv_gb_per_1k": 0.125,
+      "use_case": "Reasoning + math in 8GB VRAM (4K-8K context)"
+    },
+    {
+      "id": "gemma-3-12b",
+      "name": "Gemma 3 12B",
+      "params_b": 12.2,
+      "kv_gb_per_1k": 0.14,
+      "use_case": "Higher quality writing & coding (needs 12GB+ VRAM)"
+    },
+    {
+      "id": "qwen-2.5-14b",
+      "name": "Qwen 2.5 14B",
+      "params_b": 14.7,
+      "kv_gb_per_1k": 0.18,
+      "use_case": "Mid-tier coding & tool use (needs 12GB-16GB VRAM)"
+    },
+    {
+      "id": "deepseek-r1-14b",
+      "name": "DeepSeek-R1-Distill 14B",
+      "params_b": 14.7,
+      "kv_gb_per_1k": 0.18,
+      "use_case": "Stronger reasoning (exceeds 8GB VRAM)"
+    },
+    {
+      "id": "gemma-3-27b",
+      "name": "Gemma 3 27B",
+      "params_b": 27.4,
+      "kv_gb_per_1k": 0.25,
+      "use_case": "Near-frontier local quality (needs 24GB+ VRAM)"
+    },
+    {
+      "id": "qwen-2.5-32b",
+      "name": "Qwen 2.5 32B",
+      "params_b": 32.5,
+      "kv_gb_per_1k": 0.26,
+      "use_case": "Heavy coding & RAG (needs 24GB+ VRAM)"
+    },
+    {
+      "id": "deepseek-r1-32b",
+      "name": "DeepSeek-R1-Distill 32B",
+      "params_b": 32.5,
+      "kv_gb_per_1k": 0.26,
+      "use_case": "Deep reasoning & complex code (needs 24GB+ VRAM)"
+    }
+  ]
+}
