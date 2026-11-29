@@ -36,6 +36,7 @@ function fmtNum(val) {
 function applyAffiliateLinks() {
   const map = {
     "cta-gumroad-kit": AFFILIATE_CONFIG.gumroad_kit,
+    "cta-footer-gumroad": AFFILIATE_CONFIG.gumroad_kit,
     "cta-bridge-vultr": AFFILIATE_CONFIG.vultr,
     "cta-bridge-vast": AFFILIATE_CONFIG.vastai,
     "cta-vram-vast": AFFILIATE_CONFIG.vastai,
@@ -128,7 +129,7 @@ function renderTab1() {
   subContainer.innerHTML = "";
   const claudePro = STATE.pricing.subscriptions.find((s) => s.id === "claude_pro") || STATE.pricing.subscriptions[0];
   const cheapestApi = apiResults[0];
-  const sonnetApi = apiResults.find((a) => a.id === "claude-sonnet-4") || cheapestApi;
+  const sonnetApi = apiResults.find((a) => a.id.includes("claude-sonnet")) || cheapestApi;
 
   STATE.pricing.subscriptions.forEach((sub) => {
     const row = document.createElement("div");
@@ -223,7 +224,9 @@ function renderGpuTable() {
   const tbody = document.getElementById("gpu-table-body");
   tbody.innerHTML = "";
   rows.forEach((item) => {
-    const href = AFFILIATE_CONFIG[item.affiliate_key] || AFFILIATE_CONFIG.vastai;
+    const isAffiliate = item.is_affiliate === true && Boolean(item.affiliate_key && AFFILIATE_CONFIG[item.affiliate_key]);
+    const href = isAffiliate ? AFFILIATE_CONFIG[item.affiliate_key] : (item.url || "#");
+    const relAttr = isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer";
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${item.gpu}</strong></td>
@@ -232,7 +235,7 @@ function renderGpuTable() {
       <td class="meta-label">${item.tier}</td>
       <td class="mono-val"><strong>$${item.hourly_usd.toFixed(2)}/hr</strong></td>
       <td>
-        <a href="${href}" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-secondary btn-sm">
+        <a href="${href}" target="_blank" rel="${relAttr}" class="btn btn-secondary btn-sm">
           ${item.cta_label}
         </a>
       </td>
@@ -354,19 +357,6 @@ function initTab3Controls() {
   });
 }
 
-function initAlertForm() {
-  const form = document.getElementById("alert-form");
-  const status = document.getElementById("alert-status");
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const email = document.getElementById("alert-email").value.trim();
-    if (!email) return;
-    localStorage.setItem("cl_alert_email", email);
-    status.textContent = "Saved locally. Price alert webhook integration ready.";
-    form.reset();
-  });
-}
-
 async function boot() {
   applyAffiliateLinks();
   initTheme();
@@ -374,7 +364,6 @@ async function boot() {
   initTab1Controls();
   initTab2Controls();
   initTab3Controls();
-  initAlertForm();
 
   try {
     const resp = await fetch("data/pricing.json", { cache: "no-store" });

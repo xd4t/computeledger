@@ -43,5 +43,5 @@ Stack: plain HTML, CSS, vanilla JS, Python 3 stdlib updater, no bundler. Would a
 
 ```text
 Run your own numbers with the free ComputeLedger calculator (no login): https://computeledger.pages.dev
-Grab the AI API Cost-Killer Kit ($9, LiteLLM router + caching templates + sheet): https://datphamtastic0.gumroad.com
+Get the AI API Cost-Killer Kit ($0+ PWYW, suggested $5 - LiteLLM router + caching templates + sheet): https://datphamtastic0.gumroad.com
 ```

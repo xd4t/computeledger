@@ -9,12 +9,21 @@ import json
 from pathlib import Path
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+VASTAI_BUNDLES_URL = "https://console.vast.ai/api/v0/bundles/"
 MAX_JUMP_RATIO = 0.50
 MIN_PRICE = 0.001
 MAX_PRICE = 500.0
+VASTAI_GPU_SPECS = {
+    "RTX 3090 24GB": (["RTX 3090"], 20000),
+    "RTX 4090 24GB": (["RTX 4090"], 20000),
+    "L40S 48GB": (["L40S"], 40000),
+    "A100 80GB": (["A100 SXM4", "A100 PCIE"], 75000),
+    "H100 80GB": (["H100 SXM", "H100 PCIE", "H100 NVL"], 75000),
+}
 REQUIRED_TOP_KEYS = {
     "schema_version",
     "updated_utc",
@@ -140,6 +149,76 @@ def apply_openrouter_updates(data: dict, or_models: dict[str, dict]) -> tuple[di
     return updated, notes
 
 
+def fetch_vastai_gpus(timeout: int = 10) -> dict[str, float]:
+    """Fetch live single-GPU rentable hourly rates (25th percentile) from Vast.ai."""
+    rates: dict[str, float] = {}
+    for label, (gpu_names, min_ram_mb) in VASTAI_GPU_SPECS.items():
+        query = json.dumps(
+            {
+                "rentable": {"eq": True},
+                "num_gpus": {"eq": 1},
+                "gpu_name": {"in": gpu_names},
+                "order": [["dph_total", "asc"]],
+            }
+        )
+        url = f"{VASTAI_BUNDLES_URL}?q={urllib.parse.quote(query)}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "ComputeLedger-Updater/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        offers = payload.get("offers", [])
+        prices = sorted(
+            float(o["dph_total"])
+            for o in offers
+            if isinstance(o, dict)
+            and o.get("num_gpus") == 1
+            and (o.get("gpu_ram") or 0) >= min_ram_mb
+            and isinstance(o.get("dph_total"), (int, float))
+            and 0.05 <= float(o["dph_total"]) <= 50.0
+        )
+        if prices:
+            p25 = prices[max(0, len(prices) // 4)]
+            rates[label] = round(p25, 2)
+    return rates
+
+
+def apply_vastai_updates(data: dict, vast_rates: dict[str, float]) -> tuple[dict, list[str]]:
+    """Apply safe Vast.ai GPU rate updates, rejecting >50% anomalous jumps."""
+    updated = json.loads(json.dumps(data))
+    notes: list[str] = []
+    changed = False
+
+    for gpu in updated.get("cloud_gpus", []):
+        if gpu.get("provider") != "Vast.ai":
+            continue
+        label = gpu.get("gpu")
+        if label not in vast_rates:
+            continue
+        new_rate = vast_rates[label]
+        old_rate = gpu["hourly_usd"]
+        if is_anomalous_jump(old_rate, new_rate):
+            notes.append(
+                f"Rejected anomalous Vast.ai jump for {label}: {old_rate} -> {new_rate}"
+            )
+            continue
+        if new_rate != old_rate:
+            gpu["hourly_usd"] = new_rate
+            changed = True
+            notes.append(f"Updated Vast.ai {label}: ${old_rate:.2f}/hr -> ${new_rate:.2f}/hr")
+
+    if changed:
+        updated["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        src = updated.get("source", "")
+        if "OpenRouter" in src:
+            updated["source"] = "ComputeLedger Verified Baseline + OpenRouter + Vast.ai Live"
+        else:
+            updated["source"] = "ComputeLedger Verified Baseline + Vast.ai Live"
+
+    return updated, notes
+
+
 def run_update(pricing_path: Path, offline: bool = False, dry_run: bool = False) -> int:
     """Load, optionally fetch live pricing, validate, and write pricing.json."""
     if not pricing_path.exists():
@@ -159,9 +238,17 @@ def run_update(pricing_path: Path, offline: bool = False, dry_run: bool = False)
     if not offline:
         try:
             or_models = fetch_openrouter_models()
-            new_data, notes = apply_openrouter_updates(current_data, or_models)
+            new_data, or_notes = apply_openrouter_updates(new_data, or_models)
+            notes.extend(or_notes)
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
-            notes.append(f"Live fetch fallback to verified baseline ({exc})")
+            notes.append(f"OpenRouter live fetch fallback to baseline ({exc})")
+
+        try:
+            vast_rates = fetch_vastai_gpus()
+            new_data, vast_notes = apply_vastai_updates(new_data, vast_rates)
+            notes.extend(vast_notes)
+        except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+            notes.append(f"Vast.ai live fetch fallback to baseline ({exc})")
 
     post_errors = validate_pricing_schema(new_data)
     if post_errors:

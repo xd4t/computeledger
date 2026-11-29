@@ -7,7 +7,12 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from update_pricing import apply_openrouter_updates, is_anomalous_jump, validate_pricing_schema  # noqa: E402
+from update_pricing import (  # noqa: E402
+    apply_openrouter_updates,
+    apply_vastai_updates,
+    is_anomalous_jump,
+    validate_pricing_schema,
+)
 
 FORBIDDEN_CHARS = {
     "\u2014": "em-dash",
@@ -47,15 +52,20 @@ class TestComputeLedger(unittest.TestCase):
 
         baseline = json.loads((ROOT / "data" / "pricing.json").read_text(encoding="utf-8"))
         mock_or = {
-            "anthropic/claude-sonnet-4": {"pricing": {"prompt": "0.000050", "completion": "0.000015"}},  # $50/1M -> reject
-            "deepseek/deepseek-chat": {"pricing": {"prompt": "0.0000003", "completion": "0.0000012"}},  # +11%/+9% -> accept
+            "anthropic/claude-sonnet-5.5": {"pricing": {"prompt": "0.000050", "completion": "0.000015"}},  # $50/1M -> reject
+            "deepseek/deepseek-v4-pro": {"pricing": {"prompt": "0.00000095", "completion": "0.0000016"}},  # +6.7%/+6.2% -> accept
         }
         updated, notes = apply_openrouter_updates(baseline, mock_or)
-        sonnet = next(m for m in updated["llm_apis"] if m["id"] == "claude-sonnet-4")
-        deepseek = next(m for m in updated["llm_apis"] if m["id"] == "deepseek-v3")
-        self.assertEqual(sonnet["input_per_1m"], 3.0)
-        self.assertEqual(deepseek["input_per_1m"], 0.3)
+        sonnet = next(m for m in updated["llm_apis"] if m["id"] == "claude-sonnet-5.5")
+        deepseek = next(m for m in updated["llm_apis"] if m["id"] == "deepseek-v4-pro")
+        self.assertEqual(sonnet["input_per_1m"], 2.0)
+        self.assertEqual(deepseek["input_per_1m"], 0.95)
         self.assertTrue(any("Rejected anomalous" in n for n in notes))
+
+        vast_updated, vast_notes = apply_vastai_updates(baseline, {"RTX 3090 24GB": 9.99})
+        rtx3090 = next(g for g in vast_updated["cloud_gpus"] if g["provider"] == "Vast.ai" and g["gpu"] == "RTX 3090 24GB")
+        self.assertNotEqual(rtx3090["hourly_usd"], 9.99)
+        self.assertTrue(any("Rejected anomalous Vast.ai jump" in n for n in vast_notes))
 
     def test_no_anti_ai_footprint_chars(self):
         files_to_check = [
@@ -63,6 +73,8 @@ class TestComputeLedger(unittest.TestCase):
             ROOT / "styles.css",
             ROOT / "app.js",
             ROOT / "README.md",
+            ROOT / "robots.txt",
+            ROOT / "sitemap.xml",
             ROOT / "docs" / "launch_posts.md",
             *(ROOT / "kit" / "ai-api-cost-killer-kit").iterdir(),
         ]
@@ -82,7 +94,8 @@ class TestComputeLedger(unittest.TestCase):
 
         self.assertIn("Some links are affiliate links; if you deploy through them we may earn a commission at no extra cost to you.", index_html)
         self.assertIn('rel="sponsored noopener noreferrer"', index_html)
-        self.assertIn('rel="sponsored noopener noreferrer"', app_js)
+        self.assertIn("sponsored noopener noreferrer", app_js)
+        self.assertIn("noopener noreferrer", app_js)
 
     def test_kit_zip_integrity(self):
         zip_path = ROOT / "kit" / "ai-api-cost-killer-kit.zip"
@@ -104,6 +117,47 @@ class TestComputeLedger(unittest.TestCase):
             for f in ("index.html", "styles.css", "app.js", "data/pricing.json")
         )
         self.assertLess(total_bytes, 100 * 1024, f"Static bundle too large: {total_bytes} bytes")
+
+    def test_no_lambda_modal_affiliate_hijack(self):
+        data = json.loads((ROOT / "data" / "pricing.json").read_text(encoding="utf-8"))
+        for gpu in data["cloud_gpus"]:
+            if gpu["provider"] == "Lambda":
+                self.assertFalse(gpu.get("is_affiliate"), f"Lambda must not be affiliate: {gpu}")
+                self.assertIsNone(gpu.get("affiliate_key"), f"Lambda must not have affiliate_key: {gpu}")
+                self.assertEqual(gpu.get("url"), "https://lambdalabs.com/service/gpu-cloud")
+                self.assertEqual(gpu.get("cta_label"), "Visit Lambda")
+            elif gpu["provider"] == "Modal":
+                self.assertFalse(gpu.get("is_affiliate"), f"Modal must not be affiliate: {gpu}")
+                self.assertIsNone(gpu.get("affiliate_key"), f"Modal must not have affiliate_key: {gpu}")
+                self.assertEqual(gpu.get("url"), "https://modal.com/pricing")
+                self.assertEqual(gpu.get("cta_label"), "Visit Modal")
+            else:
+                self.assertTrue(gpu.get("is_affiliate"), f"Expected affiliate flag on {gpu['provider']}")
+                self.assertIn(gpu.get("affiliate_key"), ("vastai", "vultr", "runpod"))
+
+    def test_no_fake_email_form_and_pwyw_copy(self):
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        kit_readme = (ROOT / "kit" / "ai-api-cost-killer-kit" / "README.md").read_text(encoding="utf-8")
+        launch_posts = (ROOT / "docs" / "launch_posts.md").read_text(encoding="utf-8")
+
+        for forbidden in ("alert-form", "alert-email", "cl_alert_email", "Weekly GPU &amp; API Price Drop Alerts"):
+            self.assertNotIn(forbidden, index_html)
+            self.assertNotIn(forbidden, app_js)
+
+        for doc in (index_html, kit_readme, launch_posts):
+            self.assertNotIn("($9", doc)
+            self.assertIn("$0+", doc)
+
+    def test_seo_files_valid(self):
+        robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+        sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn("Sitemap: https://computeledger.pages.dev/sitemap.xml", robots)
+        self.assertIn("<loc>https://computeledger.pages.dev/</loc>", sitemap)
+        self.assertIn('<link rel="canonical" href="https://computeledger.pages.dev/">', index_html)
+        self.assertIn('property="og:title"', index_html)
 
 
 if __name__ == "__main__":

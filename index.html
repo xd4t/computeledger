@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ComputeLedger - AI API vs Subscription &amp; Cloud GPU Ledger</title>
   <meta name="description" content="Calculate whether Claude Pro, ChatGPT Plus, or Cursor Pro beats Direct API, compare live cloud GPU hourly rates, and check 8GB VRAM local LLM fit.">
+  <link rel="canonical" href="https://computeledger.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ComputeLedger - AI API vs Subscription &amp; Cloud GPU Ledger">
+  <meta property="og:description" content="Calculate whether Claude Pro, ChatGPT Plus, or Cursor Pro beats Direct API, compare live cloud GPU hourly rates, and check 8GB VRAM local LLM fit.">
+  <meta property="og:url" content="https://computeledger.pages.dev/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='monospace' font-size='14' font-weight='bold'%3ECL%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -120,40 +125,6 @@
             </div>
             <div class="verdict-badge" id="verdict-savings">Save $0.00/mo</div>
           </div>
-
-          <!-- Mandatory Cash-Conversion Bridges -->
-          <div class="bridge-grid">
-            <div class="bridge-card bridge-kit">
-              <div class="bridge-text">
-                <span class="bridge-tag">Cost-Killer Kit</span>
-                <p>LiteLLM router config, prompt caching templates, and break-even spreadsheet.</p>
-              </div>
-              <div class="bridge-actions">
-                <a id="cta-gumroad-kit" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
-                  Get the AI API Cost-Killer Kit ($9)
-                </a>
-                <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">
-                  Download free pricing.json
-                </a>
-              </div>
-            </div>
-
-            <div class="bridge-card bridge-gpu">
-              <div class="bridge-text">
-                <span class="bridge-tag">Self-Host Alternative</span>
-                <p>Cut API bill up to 70%: Self-host Qwen/DeepSeek from $0.25/hr -&gt;</p>
-              </div>
-              <div class="bridge-actions">
-                <button type="button" class="btn btn-secondary btn-sm" id="jump-to-gpu">Compare Cloud GPUs</button>
-                <a id="cta-bridge-vultr" href="https://www.vultr.com/?ref=9938928-9J" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
-                  Claim $300 on Vultr
-                </a>
-                <a id="cta-bridge-vast" href="https://cloud.vast.ai/?ref_id=885736" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
-                  Rent on Vast.ai
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -174,6 +145,40 @@
           <div id="api-cards" class="ledger-list"></div>
         </div>
       </div>
+
+      <!-- Monetization Bridges Below Comparison Tables -->
+      <div class="bridge-grid">
+        <div class="bridge-card bridge-kit">
+          <div class="bridge-text">
+            <span class="bridge-tag">AI API Cost-Killer Kit ($0+)</span>
+            <p>LiteLLM router config, prompt caching templates, and break-even spreadsheet (pay what you want, suggested $5).</p>
+          </div>
+          <div class="bridge-actions">
+            <a id="cta-gumroad-kit" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+              Get the AI API Cost-Killer Kit ($0+ PWYW)
+            </a>
+            <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">
+              Download free pricing.json
+            </a>
+          </div>
+        </div>
+
+        <div class="bridge-card bridge-gpu">
+          <div class="bridge-text">
+            <span class="bridge-tag">Self-Host Cloud GPU Alternative</span>
+            <p>Cut API bill up to 70%: Self-host Qwen/DeepSeek from $0.25/hr -&gt;</p>
+          </div>
+          <div class="bridge-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="jump-to-gpu">Compare Cloud GPUs</button>
+            <a id="cta-bridge-vultr" href="https://www.vultr.com/?ref=9938928-9J" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
+              Claim $300 on Vultr
+            </a>
+            <a id="cta-bridge-vast" href="https://cloud.vast.ai/?ref_id=885736" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-ghost btn-sm">
+              Rent on Vast.ai
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: CLOUD GPU PRICE TRACKER & LOCAL BREAK-EVEN -->
@@ -182,7 +187,7 @@
         <div class="card-header gpu-toolbar">
           <div>
             <h2>Cloud GPU Hourly Price Tracker</h2>
-            <p class="meta-label">Compare RTX 3090, RTX 4090, L40S, A100, and H100 across 5 providers.</p>
+            <p class="meta-label">Daily Verified API Rates &amp; Cloud GPU Tracker (Vast.ai live + curated provider rates)</p>
           </div>
           <div class="filter-controls">
             <label class="sr-only" for="gpu-filter">Filter by GPU</label>
@@ -346,15 +351,17 @@
     <div class="container footer-inner">
       <div class="alert-box">
         <div>
-          <strong>Weekly GPU &amp; API Price Drop Alerts</strong>
-          <p class="meta-label">Get notified when H100, 4090, or flagship API token rates drop.</p>
+          <strong>Get Free Price &amp; Kit Updates</strong>
+          <p class="meta-label">Grab the $0+ PWYW Cost-Killer Kit on Gumroad or pull the raw daily JSON snapshot directly.</p>
         </div>
-        <form class="alert-form" id="alert-form">
-          <label for="alert-email" class="sr-only">Email address</label>
-          <input type="email" id="alert-email" placeholder="you@company.com" required class="text-input">
-          <button type="submit" class="btn btn-primary btn-sm">Notify me</button>
-        </form>
-        <span class="meta-label" id="alert-status" aria-live="polite"></span>
+        <div class="bridge-actions">
+          <a id="cta-footer-gumroad" href="https://datphamtastic0.gumroad.com" target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">
+            Get Kit &amp; Updates on Gumroad ($0+)
+          </a>
+          <a href="data/pricing.json" download="pricing.json" class="btn btn-ghost btn-sm">
+            Download pricing.json
+          </a>
+        </div>
       </div>
 
       <div class="footer-meta">

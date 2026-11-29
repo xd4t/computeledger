@@ -1,6 +1,6 @@
-# AI API Cost-Killer Kit
+# AI API Cost-Killer Kit ($0+ PWYW)
 
-Thank you for picking up the ComputeLedger AI API Cost-Killer Kit. Everything here is built to cut your monthly AI bill without hurting code quality.
+Thank you for picking up the ComputeLedger AI API Cost-Killer Kit ($0+ pay what you want, suggested $5 on Gumroad). Everything here is built to cut your monthly AI bill without hurting code quality.
 
 ## Files Included
 
