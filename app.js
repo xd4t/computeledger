@@ -3,7 +3,7 @@ const AFFILIATE_CONFIG = {
   vultr: "https://www.vultr.com/?ref=9938928-9J",
   vultr_linking: "https://www.vultr.com/?ref=9938926",
   runpod: "https://runpod.io?ref=0byo2nvv",
-  gumroad_kit: "https://datphamtastic0.gumroad.com"
+  gumroad_kit: "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit"
 };
 
 const PRESETS = {
