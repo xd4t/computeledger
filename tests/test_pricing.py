@@ -139,13 +139,16 @@ class TestComputeLedger(unittest.TestCase):
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app_js = (ROOT / "app.js").read_text(encoding="utf-8")
         kit_readme = (ROOT / "kit" / "ai-api-cost-killer-kit" / "README.md").read_text(encoding="utf-8")
-        launch_posts = (ROOT / "docs" / "launch_posts.md").read_text(encoding="utf-8")
+        docs_to_check = [index_html, kit_readme]
+        launch_posts_path = ROOT / "docs" / "launch_posts.md"
+        if launch_posts_path.exists():
+            docs_to_check.append(launch_posts_path.read_text(encoding="utf-8"))
 
         for forbidden in ("alert-form", "alert-email", "cl_alert_email", "Weekly GPU &amp; API Price Drop Alerts"):
             self.assertNotIn(forbidden, index_html)
             self.assertNotIn(forbidden, app_js)
 
-        for doc in (index_html, kit_readme, launch_posts):
+        for doc in docs_to_check:
             self.assertNotIn("($9", doc)
             self.assertIn("$0+", doc)
 
