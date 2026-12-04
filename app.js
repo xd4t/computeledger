@@ -7,48 +7,27 @@ gumroad_kit: "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit",
 gumroad_starter_kit: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit",
 teardown_service: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit?wanted=true"
 };
-const PRESETS = {
-light: { messages: 15, input: 2000, output: 400, cache: 20 },
-daily: { messages: 45, input: 6000, output: 900, cache: 40 },
-heavy: { messages: 140, input: 18000, output: 1800, cache: 60 }
-};
+const PRESETS = { light: { messages: 15, input: 2000, output: 400, cache: 20 }, daily: { messages: 45, input: 6000, output: 900, cache: 40 }, heavy: { messages: 140, input: 18000, output: 1800, cache: 60 } };
 const QUANT_MULTIPLIER = { Q4_K_M: 0.62, Q5_K_M: 0.74, Q8_0: 1.08, FP16: 2.02 };
-const PROVIDER_DOT_CLASS = {
-"Vast.ai": "dot-vastai",
-RunPod: "dot-runpod",
-Vultr: "dot-vultr",
-Lambda: "dot-lambda",
-Modal: "dot-modal"
-};
+const PROVIDER_DOT_CLASS = { "Vast.ai": "dot-vastai", RunPod: "dot-runpod", Vultr: "dot-vultr", Lambda: "dot-lambda", Modal: "dot-modal" };
 const STATE = { pricing: null, sortField: "hourly_usd", sortAsc: true, animValues: {} };
 const byId = (id) => document.getElementById(id);
 const fmtUsd = (n) => "$" + Number(n).toFixed(2);
 const fmtNum = (n) => Math.round(n).toLocaleString("en-US");
-function prefersReducedMotion() {
-return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+const prefersReducedMotion = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function safeExternalUrl(raw) {
 if (typeof raw !== "string" || !raw.trim()) return "#";
-try {
-const parsed = new URL(raw);
-return parsed.protocol === "https:" ? parsed.href : "#";
-} catch (_err) {
-return "#";
+try { const p = new URL(raw); return p.protocol === "https:" ? p.href : "#"; } catch (_e) { return "#"; }
 }
+function createEl(tag, cls, text) {
+const n = document.createElement(tag);
+if (cls) n.className = cls;
+if (text !== undefined && text !== null) n.textContent = String(text);
+return n;
 }
-function createEl(tag, className, text) {
-const node = document.createElement(tag);
-if (className) node.className = className;
-if (text !== undefined && text !== null) node.textContent = String(text);
-return node;
-}
-function formatFriendlyDate(isoString) {
-const date = new Date(isoString);
-if (Number.isNaN(date.getTime())) return "Updated recently";
-return (
-"Updated " +
-date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
-);
+function formatFriendlyDate(iso) {
+const d = new Date(iso);
+return Number.isNaN(d.getTime()) ? "Updated recently" : "Updated " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 function animateCounter(el, key, targetValue, formatter) {
 if (!el) return;
@@ -118,21 +97,21 @@ const t = byId("mobile-verdict-text"), p = byId("mobile-verdict-pill"), a = byId
 if (!t || !p || !b) return;
 b.hidden = false;
 if (!byId("panel-api").hidden) {
-const r = byId("api-rec-primary");
-t.textContent = byId("verdict-headline").textContent;
+const r = byId("api-rec-primary"), h = byId("verdict-headline").textContent;
+t.textContent = h.startsWith("Direct API") ? "Direct API beats $20 Pro" : "$20 Pro beats Direct API";
 p.textContent = byId("api-rec-badge").textContent;
 a.href = "#api-savings-card";
 c.href = r.href;
 c.textContent = r.href.includes("vast.ai") ? "Rent GPU" : "$6 VPS";
 } else if (!byId("panel-gpu").hidden) {
-t.textContent = "Rig Payback: " + byId("be-months").textContent;
+t.textContent = "Payback: " + byId("be-months").textContent.replace(" months", " mo");
 p.textContent = fmtUsd(getVastRate("RTX 4090 24GB", 0.25)) + "/hr 4090";
 a.href = "#gpu-savings-card";
 setPartnerAnchor("mobile-sticky-cta", AFFILIATE_CONFIG.vastai, true);
 c.textContent = "Vast.ai";
 } else {
-const r = byId("cta-vram-primary");
-t.textContent = byId("vram-needed").textContent + " | " + byId("vram-status-badge").textContent;
+const r = byId("cta-vram-primary"), st = byId("vram-status-badge").textContent;
+t.textContent = byId("vram-needed").textContent + (st.startsWith("Exceeds") ? " > 8GB GPU cap" : st.startsWith("Tight") ? " (Tight 8GB)" : " fits 8GB GPU");
 p.textContent = byId("vram-rec-badge").textContent;
 a.href = "#vram-action-card";
 c.href = r.href;
