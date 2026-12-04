@@ -114,16 +114,30 @@ label.textContent = next === "dark" ? "Light" : "Dark";
 });
 }
 function syncMobileStickyBar() {
-const srcHead = byId("verdict-headline");
-const srcSave = byId("verdict-savings");
-const dstText = byId("mobile-verdict-text");
-const dstPill = byId("mobile-verdict-pill");
-const bar = byId("mobile-sticky-verdict");
-const apiPanel = byId("panel-api");
-if (!srcHead || !srcSave || !dstText || !dstPill || !bar || !apiPanel) return;
-dstText.textContent = srcHead.textContent;
-dstPill.textContent = srcSave.textContent;
-bar.hidden = apiPanel.hasAttribute("hidden");
+const t = byId("mobile-verdict-text"), p = byId("mobile-verdict-pill"), a = byId("mobile-verdict-anchor"), c = byId("mobile-sticky-cta"), b = byId("mobile-sticky-verdict");
+if (!t || !p || !b) return;
+b.hidden = false;
+if (!byId("panel-api").hidden) {
+const r = byId("api-rec-primary");
+t.textContent = byId("verdict-headline").textContent;
+p.textContent = byId("api-rec-badge").textContent;
+a.href = "#api-savings-card";
+c.href = r.href;
+c.textContent = r.href.includes("vast.ai") ? "Rent GPU" : "$6 VPS";
+} else if (!byId("panel-gpu").hidden) {
+t.textContent = "Rig Payback: " + byId("be-months").textContent;
+p.textContent = fmtUsd(getVastRate("RTX 4090 24GB", 0.25)) + "/hr 4090";
+a.href = "#gpu-savings-card";
+setPartnerAnchor("mobile-sticky-cta", AFFILIATE_CONFIG.vastai, true);
+c.textContent = "Vast.ai";
+} else {
+const r = byId("cta-vram-primary");
+t.textContent = byId("vram-needed").textContent + " | " + byId("vram-status-badge").textContent;
+p.textContent = byId("vram-rec-badge").textContent;
+a.href = "#vram-action-card";
+c.href = r.href;
+c.textContent = r.href.includes("vast.ai") ? "Rent 24GB" : "$6 VPS";
+}
 }
 function positionTabIndicator() {
 const nav = byId("tab-nav");
@@ -488,6 +502,7 @@ byId("gpu-rec-title").textContent =
 "On-Demand 24GB RTX 4090 at " + fmtUsd(vast4090) + "/hr (" + fmtUsd(vastMonthly) + "/mo at " + hoursDay + "h/day)";
 byId("gpu-rec-body").textContent =
 "Keep $" + fmtNum(cardPrice) + " liquid and spin up burst GPUs on Vast.ai, or deploy a $6/mo Vultr gateway ($300 Free Credit) for 24/7 routing.";
+syncMobileStickyBar();
 }
 function initTab2Controls() {
 byId("gpu-filter").addEventListener("change", renderGpuTable);
@@ -606,6 +621,7 @@ setPartnerAnchor("cta-vram-primary", AFFILIATE_CONFIG.vultr, true);
 byId("cta-vram-secondary").textContent = "Need 32B? Vast.ai 24GB (" + fmtUsd(vast3090) + "/hr)";
 setPartnerAnchor("cta-vram-secondary", AFFILIATE_CONFIG.vastai, true);
 }
+syncMobileStickyBar();
 }
 function initTab3Controls() {
 ["vram-model", "vram-quant", "vram-ctx"].forEach((id) => {
