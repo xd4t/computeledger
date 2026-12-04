@@ -1,13 +1,14 @@
 import json
-from pathlib import Path
+import re
 import sys
 import unittest
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from update_pricing import (  # noqa: E402
+from update_pricing import (
     apply_openrouter_updates,
     apply_vastai_updates,
     is_anomalous_jump,
@@ -27,8 +28,10 @@ EXPECTED_AFFILIATE_URLS = [
     "https://cloud.vast.ai/?ref_id=885736",
     "https://www.vultr.com/?ref=9938928-9J",
     "https://www.vultr.com/?ref=9938926",
-    "https://runpod.io?ref=0byo2nvv",
-    "https://datphamtastic0.gumroad.com",
+    "https://www.runpod.io/?ref=0byo2nvv",
+    "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit",
+    "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit",
+    "https://datphamtastic0.gumroad.com/l/forensic-ai-bill-teardown",
 ]
 
 
@@ -40,7 +43,9 @@ class TestComputeLedger(unittest.TestCase):
         self.assertEqual(errors, [], f"Schema errors: {errors}")
 
         sub_ids = {s["id"] for s in data["subscriptions"]}
-        self.assertTrue({"claude_pro", "claude_max_100", "claude_max_200", "chatgpt_plus", "cursor_pro"}.issubset(sub_ids))
+        self.assertTrue(
+            {"claude_pro", "claude_max_100", "claude_max_200", "chatgpt_plus", "cursor_pro"}.issubset(sub_ids)
+        )
 
         providers = {g["provider"] for g in data["cloud_gpus"]}
         self.assertTrue({"Vast.ai", "Vultr", "RunPod", "Lambda", "Modal"}.issubset(providers))
@@ -52,8 +57,8 @@ class TestComputeLedger(unittest.TestCase):
 
         baseline = json.loads((ROOT / "data" / "pricing.json").read_text(encoding="utf-8"))
         mock_or = {
-            "anthropic/claude-sonnet-5.5": {"pricing": {"prompt": "0.000050", "completion": "0.000015"}},  # $50/1M -> reject
-            "deepseek/deepseek-v4-pro": {"pricing": {"prompt": "0.00000095", "completion": "0.0000016"}},  # +6.7%/+6.2% -> accept
+            "anthropic/claude-sonnet-5.5": {"pricing": {"prompt": "0.000050", "completion": "0.000015"}},
+            "deepseek/deepseek-v4-pro": {"pricing": {"prompt": "0.00000095", "completion": "0.0000016"}},
         }
         updated, notes = apply_openrouter_updates(baseline, mock_or)
         sonnet = next(m for m in updated["llm_apis"] if m["id"] == "claude-sonnet-5.5")
@@ -63,7 +68,9 @@ class TestComputeLedger(unittest.TestCase):
         self.assertTrue(any("Rejected anomalous" in n for n in notes))
 
         vast_updated, vast_notes = apply_vastai_updates(baseline, {"RTX 3090 24GB": 9.99})
-        rtx3090 = next(g for g in vast_updated["cloud_gpus"] if g["provider"] == "Vast.ai" and g["gpu"] == "RTX 3090 24GB")
+        rtx3090 = next(
+            g for g in vast_updated["cloud_gpus"] if g["provider"] == "Vast.ai" and g["gpu"] == "RTX 3090 24GB"
+        )
         self.assertNotEqual(rtx3090["hourly_usd"], 9.99)
         self.assertTrue(any("Rejected anomalous Vast.ai jump" in n for n in vast_notes))
 
@@ -90,12 +97,32 @@ class TestComputeLedger(unittest.TestCase):
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
         for url in EXPECTED_AFFILIATE_URLS:
-            self.assertIn(url, app_js, f"Missing affiliate URL in app.js: {url}")
+            self.assertIn(url, app_js, f"Missing affiliate/product URL in app.js: {url}")
 
-        self.assertIn("Some links are affiliate links; if you deploy through them we may earn a commission at no extra cost to you.", index_html)
+        self.assertIn(
+            "Some links are affiliate links; if you deploy through them we may earn a commission at no extra cost to you.",
+            index_html,
+        )
         self.assertIn('rel="sponsored noopener noreferrer"', index_html)
         self.assertIn("sponsored noopener noreferrer", app_js)
         self.assertIn("noopener noreferrer", app_js)
+
+    def test_three_tier_funnel_and_no_fake_email_form(self):
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+
+        for forbidden in ("alert-form", "alert-email", "cl_alert_email", "Weekly GPU &amp; API Price Drop Alerts"):
+            self.assertNotIn(forbidden, index_html)
+            self.assertNotIn(forbidden, app_js)
+
+        self.assertIn("AI &amp; Cloud Break-Even Cheatsheet (Free)", index_html)
+        self.assertIn("Production $6 VPS &amp; Local LLM Docker Starter Kit ($9)", index_html)
+        self.assertIn(
+            "Spending $200+/mo on AI APIs, Cursor or Vercel? Book a 48-Hour Forensic Bill Teardown ($49 fixed)",
+            index_html,
+        )
+        self.assertIn("api-savings-card", index_html)
+        self.assertIn("renderApiSavingsCard", app_js)
 
     def test_kit_zip_integrity(self):
         zip_path = ROOT / "kit" / "ai-api-cost-killer-kit.zip"
@@ -135,24 +162,7 @@ class TestComputeLedger(unittest.TestCase):
                 self.assertTrue(gpu.get("is_affiliate"), f"Expected affiliate flag on {gpu['provider']}")
                 self.assertIn(gpu.get("affiliate_key"), ("vastai", "vultr", "runpod"))
 
-    def test_no_fake_email_form_and_pwyw_copy(self):
-        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-        app_js = (ROOT / "app.js").read_text(encoding="utf-8")
-        kit_readme = (ROOT / "kit" / "ai-api-cost-killer-kit" / "README.md").read_text(encoding="utf-8")
-        docs_to_check = [index_html, kit_readme]
-        launch_posts_path = ROOT / "docs" / "launch_posts.md"
-        if launch_posts_path.exists():
-            docs_to_check.append(launch_posts_path.read_text(encoding="utf-8"))
-
-        for forbidden in ("alert-form", "alert-email", "cl_alert_email", "Weekly GPU &amp; API Price Drop Alerts"):
-            self.assertNotIn(forbidden, index_html)
-            self.assertNotIn(forbidden, app_js)
-
-        for doc in docs_to_check:
-            self.assertNotIn("($9", doc)
-            self.assertIn("$0+", doc)
-
-    def test_seo_files_valid(self):
+    def test_seo_files_and_jsonld_valid(self):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -161,6 +171,18 @@ class TestComputeLedger(unittest.TestCase):
         self.assertIn("<loc>https://computeledger.pages.dev/</loc>", sitemap)
         self.assertIn('<link rel="canonical" href="https://computeledger.pages.dev/">', index_html)
         self.assertIn('property="og:title"', index_html)
+        self.assertIn('name="twitter:card"', index_html)
+
+        ld_match = re.search(
+            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+            index_html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(ld_match, "Missing JSON-LD structured data block")
+        ld_data = json.loads(ld_match.group(1))
+        graph_types = {item.get("@type") for item in ld_data.get("@graph", [])}
+        self.assertIn("WebApplication", graph_types)
+        self.assertIn("FAQPage", graph_types)
 
 
 if __name__ == "__main__":

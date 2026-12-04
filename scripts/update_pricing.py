@@ -4,13 +4,13 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
 
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 VASTAI_BUNDLES_URL = "https://console.vast.ai/api/v0/bundles/"
@@ -143,7 +143,7 @@ def apply_openrouter_updates(data: dict, or_models: dict[str, dict]) -> tuple[di
             notes.append(f"Updated {or_id}: in=${new_in}/1M, out=${new_out}/1M")
 
     if changed:
-        updated["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        updated["updated_utc"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         updated["source"] = "ComputeLedger Verified Baseline + OpenRouter API"
 
     return updated, notes
@@ -209,7 +209,7 @@ def apply_vastai_updates(data: dict, vast_rates: dict[str, float]) -> tuple[dict
             notes.append(f"Updated Vast.ai {label}: ${old_rate:.2f}/hr -> ${new_rate:.2f}/hr")
 
     if changed:
-        updated["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        updated["updated_utc"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         src = updated.get("source", "")
         if "OpenRouter" in src:
             updated["source"] = "ComputeLedger Verified Baseline + OpenRouter + Vast.ai Live"
