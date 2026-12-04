@@ -31,7 +31,7 @@ EXPECTED_AFFILIATE_URLS = [
     "https://www.runpod.io/?ref=0byo2nvv",
     "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit",
     "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit",
-    "https://datphamtastic0.gumroad.com/l/forensic-ai-bill-teardown",
+    "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit?wanted=true",
 ]
 
 
@@ -118,7 +118,7 @@ class TestComputeLedger(unittest.TestCase):
         self.assertIn("AI &amp; Cloud Break-Even Cheatsheet (Free)", index_html)
         self.assertIn("Production $6 VPS &amp; Local LLM Docker Starter Kit ($9)", index_html)
         self.assertIn(
-            "Spending $200+/mo on AI APIs, Cursor or Vercel? Book a 48-Hour Forensic Bill Teardown ($49 fixed)",
+            "Spending $200+/mo on AI APIs, Cursor or Vercel? Run a 5-Minute Self-Hosted Bill Audit ($9 Instant Checkout)",
             index_html,
         )
         self.assertIn("api-savings-card", index_html)

@@ -5,7 +5,7 @@ vultr_linking: "https://www.vultr.com/?ref=9938926",
 runpod: "https://www.runpod.io/?ref=0byo2nvv",
 gumroad_kit: "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit",
 gumroad_starter_kit: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit",
-teardown_service: "https://datphamtastic0.gumroad.com/l/forensic-ai-bill-teardown"
+teardown_service: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit?wanted=true"
 };
 const PRESETS = {
 light: { messages: 15, input: 2000, output: 400, cache: 20 },
