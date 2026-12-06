@@ -1,14 +1,7 @@
-const AFFILIATE_CONFIG = {
-vastai: "https://cloud.vast.ai/?ref_id=885736",
-vultr: "https://www.vultr.com/?ref=9938928-9J",
-vultr_linking: "https://www.vultr.com/?ref=9938926",
-runpod: "https://www.runpod.io/?ref=0byo2nvv",
-gumroad_kit: "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit",
-gumroad_starter_kit: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit",
-teardown_service: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit?wanted=true"
-};
+const AFFILIATE_CONFIG = { vastai: "https://cloud.vast.ai/?ref_id=885736", vultr: "https://www.vultr.com/?ref=9938928-9J", vultr_linking: "https://www.vultr.com/?ref=9938926", runpod: "https://www.runpod.io/?ref=0byo2nvv", gumroad_kit: "https://datphamtastic0.gumroad.com/l/ai-api-cost-killer-kit", gumroad_starter_kit: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit", teardown_service: "https://datphamtastic0.gumroad.com/l/6usd-vps-llm-starter-kit?wanted=true" };
 const PRESETS = { light: { messages: 15, input: 2000, output: 400, cache: 20 }, daily: { messages: 45, input: 6000, output: 900, cache: 40 }, heavy: { messages: 140, input: 18000, output: 1800, cache: 60 } };
 const QUANT_MULTIPLIER = { Q4_K_M: 0.62, Q5_K_M: 0.74, Q8_0: 1.08, FP16: 2.02 };
+const GPU_POWER_WATTS = { "RTX 3070": 220, "RTX 3070 8GB": 220, "RTX 3090": 350, "RTX 3090 24GB": 350, "RTX 4090": 450, "RTX 4090 24GB": 450, "L40S 48GB": 350, "A100 80GB": 400, "H100 80GB": 700 };
 const PROVIDER_DOT_CLASS = { "Vast.ai": "dot-vastai", RunPod: "dot-runpod", Vultr: "dot-vultr", Lambda: "dot-lambda", Modal: "dot-modal" };
 const STATE = { pricing: null, sortField: "hourly_usd", sortAsc: true, animValues: {} };
 const byId = (id) => document.getElementById(id);
@@ -33,56 +26,31 @@ function animateCounter(el, key, targetValue, formatter) {
 if (!el) return;
 const prev = STATE.animValues[key];
 STATE.animValues[key] = targetValue;
-if (prev === undefined || prefersReducedMotion() || Math.abs(targetValue - prev) < 0.005) {
-el.textContent = formatter(targetValue);
-return;
-}
+if (prev === undefined || prefersReducedMotion() || Math.abs(targetValue - prev) < 0.005) { el.textContent = formatter(targetValue); return; }
 const start = performance.now();
 function step(now) {
 const t = Math.min(1, (now - start) / 200);
-const current = prev + (targetValue - prev) * (1 - Math.pow(1 - t, 3));
-el.textContent = formatter(current);
-if (t < 1 && STATE.animValues[key] === targetValue) {
-requestAnimationFrame(step);
-} else if (STATE.animValues[key] === targetValue) {
-el.textContent = formatter(targetValue);
-}
+el.textContent = formatter(prev + (targetValue - prev) * (1 - Math.pow(1 - t, 3)));
+if (t < 1 && STATE.animValues[key] === targetValue) requestAnimationFrame(step);
+else if (STATE.animValues[key] === targetValue) el.textContent = formatter(targetValue);
 }
 requestAnimationFrame(step);
 }
 function updateSliderTrack(input) {
-const min = Number(input.min);
-const max = Number(input.max);
-const pct = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
-input.style.setProperty("--pct", pct.toFixed(2) + "%");
+const min = Number(input.min), max = Number(input.max);
+input.style.setProperty("--pct", (max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0).toFixed(2) + "%");
 }
 function setPartnerAnchor(id, url, isSponsored) {
-const anchor = byId(id);
-if (!anchor) return;
-anchor.href = safeExternalUrl(url);
-anchor.rel = isSponsored ? "sponsored noopener noreferrer" : "noopener noreferrer";
+const a = byId(id);
+if (!a) return;
+a.href = safeExternalUrl(url);
+a.rel = isSponsored ? "sponsored noopener noreferrer" : "noopener noreferrer";
 }
 function applyAffiliateLinks() {
-[
-["cta-tier-free", AFFILIATE_CONFIG.gumroad_kit, false],
-["cta-tier-pro", AFFILIATE_CONFIG.gumroad_starter_kit, false],
-["cta-tier-teardown", AFFILIATE_CONFIG.teardown_service, false],
-["cta-footer-gumroad", AFFILIATE_CONFIG.gumroad_kit, false],
-["api-rec-runpod", AFFILIATE_CONFIG.runpod, true],
-["cta-gpu-vast", AFFILIATE_CONFIG.vastai, true],
-["cta-gpu-vultr", AFFILIATE_CONFIG.vultr, true],
-["cta-gpu-runpod", AFFILIATE_CONFIG.runpod, true],
-["cta-vram-runpod", AFFILIATE_CONFIG.runpod, true],
-["cta-footer-vast", AFFILIATE_CONFIG.vastai, true],
-["cta-footer-vultr", AFFILIATE_CONFIG.vultr, true],
-["cta-footer-runpod", AFFILIATE_CONFIG.runpod, true]
-].forEach(([id, url, sponsored]) => setPartnerAnchor(id, url, sponsored));
+[["cta-tier-free", AFFILIATE_CONFIG.gumroad_kit, false], ["cta-tier-pro", AFFILIATE_CONFIG.gumroad_starter_kit, false], ["cta-tier-teardown", AFFILIATE_CONFIG.teardown_service, false], ["cta-footer-gumroad", AFFILIATE_CONFIG.gumroad_kit, false], ["api-rec-runpod", AFFILIATE_CONFIG.runpod, true], ["cta-gpu-vast", AFFILIATE_CONFIG.vastai, true], ["cta-gpu-vultr", AFFILIATE_CONFIG.vultr, true], ["cta-gpu-runpod", AFFILIATE_CONFIG.runpod, true], ["cta-vram-runpod", AFFILIATE_CONFIG.runpod, true], ["cta-footer-vast", AFFILIATE_CONFIG.vastai, true], ["cta-footer-vultr", AFFILIATE_CONFIG.vultr, true], ["cta-footer-runpod", AFFILIATE_CONFIG.runpod, true]].forEach(([id, url, s]) => setPartnerAnchor(id, url, s));
 }
 function initTheme() {
-const btn = byId("theme-toggle");
-const label = byId("theme-toggle-label");
-const root = document.documentElement;
-const saved = localStorage.getItem("cl_theme") || "dark";
+const btn = byId("theme-toggle"), label = byId("theme-toggle-label"), root = document.documentElement, saved = localStorage.getItem("cl_theme") || "dark";
 root.setAttribute("data-theme", saved);
 label.textContent = saved === "dark" ? "Light" : "Dark";
 btn.addEventListener("click", () => {
@@ -128,30 +96,15 @@ indicator.style.width = activeBtn.getBoundingClientRect().width + "px";
 indicator.style.transform = "translateX(" + offsetX.toFixed(1) + "px)";
 }
 function switchTab(tabName) {
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-const active = btn.dataset.tab === tabName;
-btn.classList.toggle("is-active", active);
-btn.setAttribute("aria-selected", active ? "true" : "false");
-});
-document.querySelectorAll(".tab-panel").forEach((panel) => {
-const active = panel.id === "panel-" + tabName;
-panel.classList.toggle("is-active", active);
-panel.hidden = !active;
-});
+document.querySelectorAll(".tab-btn").forEach((btn) => { const a = btn.dataset.tab === tabName; btn.classList.toggle("is-active", a); btn.setAttribute("aria-selected", a ? "true" : "false"); });
+document.querySelectorAll(".tab-panel").forEach((p) => { const a = p.id === "panel-" + tabName; p.classList.toggle("is-active", a); p.hidden = !a; });
 positionTabIndicator();
 syncMobileStickyBar();
 }
 function initTabs() {
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-});
+document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 const jumpBtn = byId("jump-to-gpu");
-if (jumpBtn) {
-jumpBtn.addEventListener("click", () => {
-switchTab("gpu");
-window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-});
-}
+if (jumpBtn) jumpBtn.addEventListener("click", () => { switchTab("gpu"); window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }); });
 window.addEventListener("resize", positionTabIndicator);
 requestAnimationFrame(positionTabIndicator);
 }
@@ -171,43 +124,26 @@ const hit = STATE.pricing.cloud_gpus.find((g) => g.provider === "Vast.ai" && g.g
 return hit ? hit.hourly_usd : fallback;
 }
 function renderApiSavingsCard(opts) {
-const card = byId("api-savings-card");
-const titleEl = byId("api-rec-title");
-const badgeEl = byId("api-rec-badge");
-const bodyEl = byId("api-rec-body");
-const primaryEl = byId("api-rec-primary");
-const secondaryEl = byId("api-rec-secondary");
+const card = byId("api-savings-card"), titleEl = byId("api-rec-title"), badgeEl = byId("api-rec-badge"), bodyEl = byId("api-rec-body"), primaryEl = byId("api-rec-primary"), secondaryEl = byId("api-rec-secondary");
 if (!card || !titleEl || !badgeEl || !bodyEl || !primaryEl || !secondaryEl) return;
 const vast4090 = getVastRate("RTX 4090 24GB", 0.25);
 if (opts.totalTokensM >= 35 || opts.sonnetCost >= 55) {
-const estGpuHours = Math.max(12, Math.min(180, opts.totalOutM * 6.8 + opts.totalInM * 0.45));
-const vastMonthly = estGpuHours * vast4090;
-const savedVsSonnet = Math.max(8, opts.sonnetCost - vastMonthly);
+const estHrs = Math.max(12, Math.min(180, opts.totalOutM * 6.8 + opts.totalInM * 0.45)), vastMo = estHrs * vast4090;
 card.classList.add("is-gpu-mode");
 titleEl.textContent = "Burst Compute Alert: Self-Host 32B/70B on Vast.ai GPUs";
-badgeEl.textContent = "Save " + fmtUsd(savedVsSonnet) + "/mo";
-bodyEl.textContent =
-"At " + opts.totalTokensM.toFixed(1) + "M tokens/mo, direct frontier API hits " +
-fmtUsd(opts.sonnetCost) + "/mo. Renting an on-demand 24GB RTX 4090 on Vast.ai (" +
-fmtUsd(vast4090) + "/hr, ~" + Math.round(estGpuHours) + " active hrs/mo = " +
-fmtUsd(vastMonthly) + "/mo) cuts burst compute bills without $100-$200 tier lock-in.";
+badgeEl.textContent = "Save " + fmtUsd(Math.max(8, opts.sonnetCost - vastMo)) + "/mo";
+bodyEl.textContent = "At " + opts.totalTokensM.toFixed(1) + "M tokens/mo, direct frontier API hits " + fmtUsd(opts.sonnetCost) + "/mo. Renting an on-demand 24GB RTX 4090 on Vast.ai (" + fmtUsd(vast4090) + "/hr, ~" + Math.round(estHrs) + " active hrs/mo = " + fmtUsd(vastMo) + "/mo) cuts burst compute bills without $100-$200 tier lock-in.";
 primaryEl.textContent = "Rent 24GB GPU on Vast.ai (" + fmtUsd(vast4090) + "/hr)";
 setPartnerAnchor("api-rec-primary", AFFILIATE_CONFIG.vastai, true);
 secondaryEl.textContent = "$6/mo Vultr VPS ($300 Free Credit)";
 setPartnerAnchor("api-rec-secondary", AFFILIATE_CONFIG.vultr, true);
 } else {
-const routedApiCost = opts.cheapCost * 0.7 + opts.sonnetCost * 0.3;
-const vpsTotal = 6.0 + routedApiCost;
-const baselineSaas = Math.max(40.0, opts.sonnetCost);
-const baselineName = opts.sonnetCost > 40 ? "unrouted " + opts.sonnetName + " API" : "$40/mo Claude + Cursor SaaS stack";
-const savedMonthly = Math.max(6.0, baselineSaas - vpsTotal);
+const routed = opts.cheapCost * 0.7 + opts.sonnetCost * 0.3, vpsTot = 6 + routed, baseSaas = Math.max(40, opts.sonnetCost);
+const baseName = opts.sonnetCost > 40 ? "unrouted " + opts.sonnetName + " API" : "$40/mo Claude + Cursor SaaS stack";
 card.classList.remove("is-gpu-mode");
 titleEl.textContent = "24/7 Cost-Router Stack: $6/mo Vultr VPS + LiteLLM";
-badgeEl.textContent = "Save " + fmtUsd(savedMonthly) + "/mo";
-bodyEl.textContent =
-"Run LiteLLM Cost-Router + n8n 24/7 on a $6/mo Vultr VPS (includes $300 Free Test Credit). Routing 70% of routine prompts to " +
-opts.cheapName + " drops total spend to " + fmtUsd(vpsTotal) + "/mo ($6 VPS + " +
-fmtUsd(routedApiCost) + " API) vs " + fmtUsd(baselineSaas) + "/mo on " + baselineName + ".";
+badgeEl.textContent = "Save " + fmtUsd(Math.max(6, baseSaas - vpsTot)) + "/mo";
+bodyEl.textContent = "Run LiteLLM Cost-Router + n8n 24/7 on a $6/mo Vultr VPS (includes $300 Free Test Credit). Routing 70% of routine prompts to " + opts.cheapName + " drops total spend to " + fmtUsd(vpsTot) + "/mo ($6 VPS + " + fmtUsd(routed) + " API) vs " + fmtUsd(baseSaas) + "/mo on " + baseName + ".";
 primaryEl.textContent = "Claim $300 Free Credit on $6/mo Vultr VPS";
 setPartnerAnchor("api-rec-primary", AFFILIATE_CONFIG.vultr, true);
 secondaryEl.textContent = "Burst GPUs on Vast.ai (" + fmtUsd(vast4090) + "/hr)";
@@ -260,54 +196,19 @@ const maxApi = Math.max(...apiResults.map((a) => a.monthlyCost), 20);
 const subContainer = byId("sub-cards");
 subContainer.replaceChildren();
 STATE.pricing.subscriptions.forEach((sub) => {
-const isWinner = sub.id === "claude_pro" && sub.monthly_usd < sonnetApi.monthlyCost;
-subContainer.appendChild(
-buildBarRow({
-name: sub.name,
-priceText: fmtUsd(sub.monthly_usd) + "/mo",
-metaText: sub.provider + " | " + sub.notes,
-barPct: (sub.monthly_usd / maxSub) * 100,
-barTone: isWinner ? "tone-good" : sub.monthly_usd >= 100 ? "tone-warn" : "tone-mid",
-winner: isWinner,
-badgeText: isWinner ? "Beats Sonnet API" : "",
-badgeClass: "is-good"
-})
-);
+const isWin = sub.id === "claude_pro" && sub.monthly_usd < sonnetApi.monthlyCost;
+subContainer.appendChild(buildBarRow({ name: sub.name, priceText: fmtUsd(sub.monthly_usd) + "/mo", metaText: sub.provider + " | " + sub.notes, barPct: (sub.monthly_usd / maxSub) * 100, barTone: isWin ? "tone-good" : sub.monthly_usd >= 100 ? "tone-warn" : "tone-mid", winner: isWin, badgeText: isWin ? "Beats Sonnet API" : "", badgeClass: "is-good" }));
 });
 const apiContainer = byId("api-cards");
 apiContainer.replaceChildren();
 apiResults.forEach((api, idx) => {
-const diffVsPro = claudePro.monthly_usd - api.monthlyCost;
-let badgeText = "";
-let badgeClass = "is-good";
-let barTone = "tone-mid";
-if (idx === 0) {
-badgeText = "Lowest cost";
-barTone = "tone-good";
-} else if (diffVsPro > 0.5) {
-badgeText = "-" + fmtUsd(diffVsPro) + " vs Pro";
-barTone = "tone-good";
-} else if (api.monthlyCost > claudePro.monthly_usd * 1.5) {
-badgeText = "+" + fmtUsd(Math.abs(diffVsPro)) + " vs Pro";
-badgeClass = "is-high";
-barTone = "tone-high";
-} else if (api.monthlyCost > claudePro.monthly_usd) {
-badgeText = "+" + fmtUsd(Math.abs(diffVsPro)) + " vs Pro";
-badgeClass = "is-warn";
-barTone = "tone-warn";
-}
-apiContainer.appendChild(
-buildBarRow({
-name: api.name,
-priceText: fmtUsd(api.monthlyCost) + "/mo",
-metaText: api.provider + " | In $" + api.input_per_1m + "/1M, Out $" + api.output_per_1m + "/1M",
-barPct: (api.monthlyCost / maxApi) * 100,
-barTone,
-winner: idx === 0,
-badgeText,
-badgeClass
-})
-);
+const d = claudePro.monthly_usd - api.monthlyCost;
+let badgeText = "", badgeClass = "is-good", barTone = "tone-mid";
+if (idx === 0) { badgeText = "Lowest cost"; barTone = "tone-good"; }
+else if (d > 0.5) { badgeText = "-" + fmtUsd(d) + " vs Pro"; barTone = "tone-good"; }
+else if (api.monthlyCost > claudePro.monthly_usd * 1.5) { badgeText = "+" + fmtUsd(Math.abs(d)) + " vs Pro"; badgeClass = "is-high"; barTone = "tone-high"; }
+else if (api.monthlyCost > claudePro.monthly_usd) { badgeText = "+" + fmtUsd(Math.abs(d)) + " vs Pro"; badgeClass = "is-warn"; barTone = "tone-warn"; }
+apiContainer.appendChild(buildBarRow({ name: api.name, priceText: fmtUsd(api.monthlyCost) + "/mo", metaText: api.provider + " | In $" + api.input_per_1m + "/1M, Out $" + api.output_per_1m + "/1M", barPct: (api.monthlyCost / maxApi) * 100, barTone, winner: idx === 0, badgeText, badgeClass }));
 });
 byId("metric-sub-cost").textContent = fmtUsd(claudePro.monthly_usd) + "/mo";
 byId("metric-sonnet-label").textContent = sonnetApi.name + " API";
@@ -352,15 +253,11 @@ syncMobileStickyBar();
 }
 function initTab1Controls() {
 ["slider-messages", "slider-input", "slider-output", "slider-cache"].forEach((id) => {
-const input = byId(id);
-updateSliderTrack(input);
-input.addEventListener("input", () => {
-document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("is-selected"));
-renderTab1();
+const el = byId(id);
+updateSliderTrack(el);
+el.addEventListener("input", () => { document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("is-selected")); renderTab1(); });
 });
-});
-document.querySelectorAll(".chip-btn").forEach((chip) => {
-chip.addEventListener("click", () => {
+document.querySelectorAll(".chip-btn").forEach((chip) => chip.addEventListener("click", () => {
 const p = PRESETS[chip.dataset.preset];
 if (!p) return;
 document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("is-selected"));
@@ -370,8 +267,7 @@ byId("slider-input").value = p.input;
 byId("slider-output").value = p.output;
 byId("slider-cache").value = p.cache;
 renderTab1();
-});
-});
+}));
 }
 function renderGpuTable() {
 if (!STATE.pricing) return;
@@ -407,44 +303,41 @@ return;
 }
 const maxHourly = Math.max(...rows.map((r) => r.hourly_usd), 1);
 rows.forEach((item) => {
-const isAffiliate = item.is_affiliate === true && Boolean(item.affiliate_key && AFFILIATE_CONFIG[item.affiliate_key]);
-const tr = document.createElement("tr");
-const tdGpu = document.createElement("td");
+const isAff = item.is_affiliate === true && Boolean(item.affiliate_key && AFFILIATE_CONFIG[item.affiliate_key]);
+const tr = document.createElement("tr"), tdGpu = document.createElement("td"), tdProv = document.createElement("td"), tdRate = document.createElement("td"), tdAct = createEl("td", "col-action");
 tdGpu.appendChild(createEl("strong", "", item.gpu));
-const tdProvider = document.createElement("td");
 const provWrap = createEl("span", "provider-badge");
-provWrap.append(
-createEl("span", "provider-dot " + (PROVIDER_DOT_CLASS[item.provider] || "")),
-createEl("span", "", item.provider)
-);
-tdProvider.appendChild(provWrap);
-const tdRate = document.createElement("td");
-const rateCell = createEl("div", "rate-cell");
-rateCell.appendChild(createEl("strong", "mono", "$" + item.hourly_usd.toFixed(2) + "/hr"));
-const rateTrack = createEl("div", "rate-bar-track");
-const rateFill = createEl("div", "rate-bar-fill");
+provWrap.append(createEl("span", "provider-dot " + (PROVIDER_DOT_CLASS[item.provider] || "")), createEl("span", "", item.provider));
+tdProv.appendChild(provWrap);
+const rateCell = createEl("div", "rate-cell"), rateTrack = createEl("div", "rate-bar-track"), rateFill = createEl("div", "rate-bar-fill");
 rateFill.style.width = Math.max(6, (item.hourly_usd / maxHourly) * 100).toFixed(1) + "%";
 rateTrack.appendChild(rateFill);
-rateCell.appendChild(rateTrack);
+rateCell.append(createEl("strong", "mono", "$" + item.hourly_usd.toFixed(2) + "/hr"), rateTrack);
 tdRate.appendChild(rateCell);
-const tdAction = createEl("td", "col-action");
-const link = createEl("a", isAffiliate ? "btn btn-secondary btn-sm" : "btn btn-ghost btn-sm", item.cta_label);
-link.href = safeExternalUrl(isAffiliate ? AFFILIATE_CONFIG[item.affiliate_key] : item.url);
+const link = createEl("a", isAff ? "btn btn-secondary btn-sm" : "btn btn-ghost btn-sm", item.cta_label);
+link.href = safeExternalUrl(isAff ? AFFILIATE_CONFIG[item.affiliate_key] : item.url);
 link.target = "_blank";
-link.rel = isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer";
-tdAction.appendChild(link);
-tr.append(tdGpu, createEl("td", "mono", item.vram_gb + " GB"), tdProvider, createEl("td", "field-hint", item.tier), tdRate, tdAction);
+link.rel = isAff ? "sponsored noopener noreferrer" : "noopener noreferrer";
+tdAct.appendChild(link);
+tr.append(tdGpu, createEl("td", "mono", item.vram_gb + " GB"), tdProv, createEl("td", "field-hint", item.tier), tdRate, tdAct);
 tbody.appendChild(tr);
 });
+}
+function resolveGpuWatts(lbl) {
+const k = String(lbl || "").trim();
+if (GPU_POWER_WATTS[k]) return GPU_POWER_WATTS[k];
+return k.includes("3070") ? 220 : k.includes("3090") ? 350 : k.includes("4090") ? 450 : null;
 }
 function renderBreakEven() {
 const cardPrice = Math.max(0, Number(byId("be-card-price").value));
 const hoursDay = Math.max(0.1, Number(byId("be-hours-day").value));
 const kwhRate = Math.max(0, Number(byId("be-kwh").value));
 const cloudRate = Math.max(0.05, Number(byId("be-cloud-rate").value));
-const monthlyHours = hoursDay * 30;
-const monthlyCloud = monthlyHours * cloudRate;
-const monthlyPower = monthlyHours * 0.35 * kwhRate;
+const wEl = byId("be-watts"), wLbl = byId("be-watts-label");
+const gpuWatts = Math.max(20, Number(wEl ? wEl.value : 350) || 350);
+if (wLbl) wLbl.textContent = Math.round(gpuWatts) + "W";
+const monthlyHours = hoursDay * 30, monthlyCloud = monthlyHours * cloudRate;
+const monthlyPower = monthlyHours * (gpuWatts / 1000) * kwhRate;
 const netSavings = monthlyCloud - monthlyPower;
 byId("be-cloud-mo").textContent = fmtUsd(monthlyCloud);
 byId("be-power-mo").textContent = fmtUsd(monthlyPower);
@@ -484,27 +377,27 @@ byId("gpu-rec-body").textContent =
 syncMobileStickyBar();
 }
 function initTab2Controls() {
-byId("gpu-filter").addEventListener("change", renderGpuTable);
+const bePreset = byId("be-gpu-preset"), beWatts = byId("be-watts");
+const syncPreset = (w) => { if (bePreset) bePreset.value = w === 220 ? "RTX 3070" : w === 350 ? "RTX 3090" : w === 450 ? "RTX 4090" : "custom"; };
+byId("gpu-filter").addEventListener("change", () => {
+const w = resolveGpuWatts(byId("gpu-filter").value);
+if (w !== null && beWatts) { beWatts.value = String(w); syncPreset(w); renderBreakEven(); }
+renderGpuTable();
+});
 byId("provider-filter").addEventListener("change", renderGpuTable);
-document.querySelectorAll(".sort-btn").forEach((btn) => {
-btn.addEventListener("click", () => {
+if (bePreset) bePreset.addEventListener("change", () => { const w = resolveGpuWatts(bePreset.value); if (w !== null && beWatts) beWatts.value = String(w); renderBreakEven(); });
+if (beWatts) beWatts.addEventListener("input", () => { syncPreset(Number(beWatts.value)); renderBreakEven(); });
+document.querySelectorAll(".sort-btn").forEach((btn) => btn.addEventListener("click", () => {
 const field = btn.dataset.sort;
 STATE.sortAsc = STATE.sortField === field ? !STATE.sortAsc : true;
 STATE.sortField = field;
-document.querySelectorAll(".sort-btn").forEach((b) => {
-b.classList.remove("is-sorted", "is-asc", "is-desc");
-const th = b.closest("th");
-if (th) th.setAttribute("aria-sort", "none");
-});
+document.querySelectorAll(".sort-btn").forEach((b) => { b.classList.remove("is-sorted", "is-asc", "is-desc"); const th = b.closest("th"); if (th) th.setAttribute("aria-sort", "none"); });
 btn.classList.add("is-sorted", STATE.sortAsc ? "is-asc" : "is-desc");
 const activeTh = btn.closest("th");
 if (activeTh) activeTh.setAttribute("aria-sort", STATE.sortAsc ? "ascending" : "descending");
 renderGpuTable();
-});
-});
-["be-card-price", "be-hours-day", "be-kwh", "be-cloud-rate"].forEach((id) => {
-byId(id).addEventListener("input", renderBreakEven);
-});
+}));
+["be-card-price", "be-hours-day", "be-kwh", "be-cloud-rate"].forEach((id) => byId(id).addEventListener("input", renderBreakEven));
 }
 function populateVramModels() {
 if (!STATE.pricing) return;
@@ -519,111 +412,71 @@ select.appendChild(opt);
 }
 function renderVramGuide() {
 if (!STATE.pricing) return;
-const modelId = byId("vram-model").value;
-const quant = byId("vram-quant").value;
-const ctxK = Number(byId("vram-ctx").value);
+const modelId = byId("vram-model").value, quant = byId("vram-quant").value, ctxK = Number(byId("vram-ctx").value);
 const model = STATE.pricing.local_models.find((m) => m.id === modelId) || STATE.pricing.local_models[0];
-const weightsGb = model.params_b * (QUANT_MULTIPLIER[quant] || 0.62);
-const kvGb = model.kv_gb_per_1k * ctxK;
-const overheadGb = 0.6;
-const totalGb = weightsGb + kvGb + overheadGb;
+const weightsGb = model.params_b * (QUANT_MULTIPLIER[quant] || 0.62), kvGb = model.kv_gb_per_1k * ctxK, overheadGb = 0.6;
+const totalGb = weightsGb + kvGb + overheadGb, maxScaleGb = Math.max(12, Math.ceil(totalGb / 4) * 4);
 byId("vram-usecase").textContent = "Best for: " + model.use_case;
 animateCounter(byId("vram-needed"), "vram_total", totalGb, (v) => v.toFixed(1) + " GB");
 byId("vram-val-weights").textContent = weightsGb.toFixed(1) + " GB";
 byId("vram-val-kv").textContent = kvGb.toFixed(1) + " GB";
 byId("vram-val-overhead").textContent = overheadGb.toFixed(1) + " GB";
-const maxScaleGb = Math.max(12, Math.ceil(totalGb / 4) * 4);
 byId("vram-max-scale").textContent = maxScaleGb + " GB";
-const wPct = Math.min(100, (weightsGb / maxScaleGb) * 100);
-const kvPct = Math.min(100 - wPct, (kvGb / maxScaleGb) * 100);
-const ovPct = Math.min(100 - wPct - kvPct, (overheadGb / maxScaleGb) * 100);
-const limitPct = (8 / maxScaleGb) * 100;
+const wPct = Math.min(100, (weightsGb / maxScaleGb) * 100), kvPct = Math.min(100 - wPct, (kvGb / maxScaleGb) * 100), ovPct = Math.min(100 - wPct - kvPct, (overheadGb / maxScaleGb) * 100), limPct = ((8 / maxScaleGb) * 100).toFixed(2) + "%";
 byId("vram-seg-weights").style.width = wPct.toFixed(2) + "%";
 byId("vram-seg-kv").style.width = kvPct.toFixed(2) + "%";
 byId("vram-seg-overhead").style.width = ovPct.toFixed(2) + "%";
-const limitLine = byId("vram-limit-line");
-const limitLabel = byId("vram-limit-label");
-const statusBadge = byId("vram-status-badge");
-limitLine.style.left = limitPct.toFixed(2) + "%";
-limitLabel.style.left = limitPct.toFixed(2) + "%";
+const limitLine = byId("vram-limit-line"), limitLabel = byId("vram-limit-label"), statusBadge = byId("vram-status-badge");
+limitLine.style.left = limPct;
+limitLabel.style.left = limPct;
 limitLine.classList.remove("is-tight", "is-over");
 limitLabel.classList.remove("is-tight", "is-over");
 statusBadge.classList.remove("is-fit", "is-tight", "is-over");
-if (totalGb <= 7.5) {
-statusBadge.classList.add("is-fit");
-statusBadge.textContent = "Fits 8GB Cleanly";
-} else if (totalGb <= 8.0) {
-limitLine.classList.add("is-tight");
-limitLabel.classList.add("is-tight");
-statusBadge.classList.add("is-tight");
-statusBadge.textContent = "Tight 8GB Fit";
-} else {
-limitLine.classList.add("is-over");
-limitLabel.classList.add("is-over");
-statusBadge.classList.add("is-over");
-statusBadge.textContent = "Exceeds 8GB (+" + (totalGb - 8).toFixed(1) + " GB)";
-}
+if (totalGb <= 7.5) { statusBadge.classList.add("is-fit"); statusBadge.textContent = "Fits 8GB Cleanly"; }
+else if (totalGb <= 8.0) { limitLine.classList.add("is-tight"); limitLabel.classList.add("is-tight"); statusBadge.classList.add("is-tight"); statusBadge.textContent = "Tight 8GB Fit"; }
+else { limitLine.classList.add("is-over"); limitLabel.classList.add("is-over"); statusBadge.classList.add("is-over"); statusBadge.textContent = "Exceeds 8GB (+" + (totalGb - 8).toFixed(1) + " GB)"; }
 const tiersEl = byId("vram-tiers");
 tiersEl.replaceChildren();
 [8, 12, 16, 24].forEach((cap) => {
 const cls = totalGb <= cap - 0.5 ? "fits" : totalGb <= cap ? "tight" : "no-fit";
-const status = totalGb <= cap - 0.5 ? "Fits cleanly" : totalGb <= cap ? "Tight fit" : "Exceeds";
 const box = createEl("div", "tier-box " + cls);
-box.append(createEl("strong", "mono", cap + "GB VRAM"), createEl("span", "", status));
+box.append(createEl("strong", "mono", cap + "GB VRAM"), createEl("span", "", totalGb <= cap - 0.5 ? "Fits cleanly" : totalGb <= cap ? "Tight fit" : "Exceeds"));
 tiersEl.appendChild(box);
 });
 const actionCard = byId("vram-action-card");
 if (totalGb > 8.0) {
 actionCard.classList.remove("is-local-fit");
-const targetGpu = totalGb > 44 ? "A100 80GB" : totalGb > 22 ? "L40S 48GB" : "RTX 3090 24GB";
-const serverlessRef = totalGb > 44 ? 2.1 : totalGb > 22 ? 1.15 : 0.59;
-const vastRate = getVastRate(targetGpu, 0.18);
-const saveHr = Math.max(0.12, serverlessRef - vastRate);
-byId("vram-rec-title").textContent = "Needs " + totalGb.toFixed(1) + " GB VRAM - Rent " + targetGpu + " on Vast.ai";
+const tGpu = totalGb > 44 ? "A100 80GB" : totalGb > 22 ? "L40S 48GB" : "RTX 3090 24GB", sRef = totalGb > 44 ? 2.1 : totalGb > 22 ? 1.15 : 0.59, vRate = getVastRate(tGpu, 0.18), saveHr = Math.max(0.12, sRef - vRate);
+byId("vram-rec-title").textContent = "Needs " + totalGb.toFixed(1) + " GB VRAM - Rent " + tGpu + " on Vast.ai";
 byId("vram-rec-badge").textContent = "Save " + fmtUsd(saveHr) + "/hr";
-byId("vram-rec-body").textContent =
-model.name + " (" + quant + ", " + ctxK + "K ctx) spills to system RAM on 8GB cards. Rent " +
-targetGpu + " from " + fmtUsd(vastRate) + "/hr on Vast.ai (saves " + fmtUsd(saveHr * 60) + "/mo at 2h/day vs serverless rates).";
-byId("cta-vram-primary").textContent = "Rent " + targetGpu + " on Vast.ai (" + fmtUsd(vastRate) + "/hr)";
+byId("vram-rec-body").textContent = model.name + " (" + quant + ", " + ctxK + "K ctx) spills to system RAM on 8GB cards. Rent " + tGpu + " from " + fmtUsd(vRate) + "/hr on Vast.ai (saves " + fmtUsd(saveHr * 60) + "/mo at 2h/day vs serverless rates).";
+byId("cta-vram-primary").textContent = "Rent " + tGpu + " on Vast.ai (" + fmtUsd(vRate) + "/hr)";
 setPartnerAnchor("cta-vram-primary", AFFILIATE_CONFIG.vastai, true);
 byId("cta-vram-secondary").textContent = "$6/mo Vultr ($300 Free Credit)";
 setPartnerAnchor("cta-vram-secondary", AFFILIATE_CONFIG.vultr, true);
 } else {
 actionCard.classList.add("is-local-fit");
-const vast3090 = getVastRate("RTX 3090 24GB", 0.18);
 byId("vram-rec-title").textContent = model.name + " Fits 8GB - Pair with a $6/mo Vultr API Gateway";
 byId("vram-rec-badge").textContent = "$300 Free Credit";
-byId("vram-rec-body").textContent =
-"Run " + model.name + " locally on your 8GB GPU for $0/hr, and deploy a $6/mo Vultr VPS (Caddy HTTPS + LiteLLM + n8n) to expose secure webhooks and replace $40+/mo SaaS tools.";
+byId("vram-rec-body").textContent = "Run " + model.name + " locally on your 8GB GPU for $0/hr, and deploy a $6/mo Vultr VPS (Caddy HTTPS + LiteLLM + n8n) to expose secure webhooks and replace $40+/mo SaaS tools.";
 byId("cta-vram-primary").textContent = "Deploy $6/mo Vultr VPS ($300 Free Credit)";
 setPartnerAnchor("cta-vram-primary", AFFILIATE_CONFIG.vultr, true);
-byId("cta-vram-secondary").textContent = "Need 32B? Vast.ai 24GB (" + fmtUsd(vast3090) + "/hr)";
+byId("cta-vram-secondary").textContent = "Need 32B? Vast.ai 24GB (" + fmtUsd(getVastRate("RTX 3090 24GB", 0.18)) + "/hr)";
 setPartnerAnchor("cta-vram-secondary", AFFILIATE_CONFIG.vastai, true);
 }
 syncMobileStickyBar();
 }
 function initTab3Controls() {
-["vram-model", "vram-quant", "vram-ctx"].forEach((id) => {
-byId(id).addEventListener("change", renderVramGuide);
-});
+["vram-model", "vram-quant", "vram-ctx"].forEach((id) => byId(id).addEventListener("change", renderVramGuide));
 }
 async function boot() {
-applyAffiliateLinks();
-initTheme();
-initTabs();
-initTab1Controls();
-initTab2Controls();
-initTab3Controls();
+applyAffiliateLinks(); initTheme(); initTabs(); initTab1Controls(); initTab2Controls(); initTab3Controls();
 try {
 const resp = await fetch("data/pricing.json", { cache: "no-store" });
 if (!resp.ok) throw new Error("HTTP " + resp.status);
 STATE.pricing = await resp.json();
 byId("updated-pill").textContent = formatFriendlyDate(STATE.pricing.updated_utc);
-populateVramModels();
-renderTab1();
-renderGpuTable();
-renderBreakEven();
-renderVramGuide();
+populateVramModels(); renderTab1(); renderGpuTable(); renderBreakEven(); renderVramGuide();
 } catch (err) {
 byId("updated-pill").textContent = "Pricing load error";
 console.error("Failed to load pricing.json:", err);

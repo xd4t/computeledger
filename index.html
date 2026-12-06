@@ -259,11 +259,21 @@
 <div class="surface-head">
 <div>
 <h2>Buy Local GPU vs Rent Cloud Break-Even</h2>
-<p class="field-hint">Payback timeline factoring upfront rig cost and 350W wall power draw.</p>
+<p class="field-hint">Payback timeline factoring upfront rig cost and <span id="be-watts-label">350W</span> wall power draw.</p>
 </div>
 </div>
 <div class="breakeven-grid">
 <div class="breakeven-inputs">
+<div class="input-field">
+<label for="be-gpu-preset">GPU Profile (Auto TDP)</label>
+<select id="be-gpu-preset" class="select-input">
+<option value="RTX 3070">RTX 3070 (220W)</option>
+<option value="RTX 3090" selected>RTX 3090 (350W)</option>
+<option value="RTX 4090">RTX 4090 (450W)</option>
+<option value="custom">Custom Rig TDP</option>
+</select>
+</div>
+<div class="input-field"><label for="be-watts">GPU Power (Watts)</label><input type="number" id="be-watts" min="50" max="2000" step="10" value="350" class="text-input mono"></div>
 <div class="input-field"><label for="be-card-price">GPU / Rig Price ($ USD)</label><input type="number" id="be-card-price" min="200" max="30000" step="50" value="1800" class="text-input mono"></div>
 <div class="input-field"><label for="be-hours-day">Active GPU Hours / Day</label><input type="number" id="be-hours-day" min="0.5" max="24" step="0.5" value="4" class="text-input mono"></div>
 <div class="input-field"><label for="be-kwh">Electricity Rate ($/kWh)</label><input type="number" id="be-kwh" min="0.02" max="1.0" step="0.01" value="0.16" class="text-input mono"></div>
