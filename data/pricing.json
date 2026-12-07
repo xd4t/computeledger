@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_utc": "2026-12-06T11:41:06Z",
+  "updated_utc": "2026-12-07T13:02:38Z",
   "source": "ComputeLedger Verified Baseline + OpenRouter + Vast.ai Live",
   "subscriptions": [
     {
@@ -47,7 +47,7 @@
       "openrouter_id": "anthropic/claude-sonnet-5.5",
       "input_per_1m": 2.0,
       "output_per_1m": 10.0,
-      "cached_input_per_1m": 0.2
+      "cached_input_per_1m": 0.1
     },
     {
       "id": "claude-sonnet-4.6",
@@ -74,7 +74,7 @@
       "openrouter_id": "openai/gpt-5.4",
       "input_per_1m": 2.5,
       "output_per_1m": 15.0,
-      "cached_input_per_1m": 0.625
+      "cached_input_per_1m": 0.25
     },
     {
       "id": "gpt-5.4-mini",
@@ -83,7 +83,7 @@
       "openrouter_id": "openai/gpt-5.4-mini",
       "input_per_1m": 0.75,
       "output_per_1m": 4.5,
-      "cached_input_per_1m": 0.1875
+      "cached_input_per_1m": 0.075
     },
     {
       "id": "gemini-2.5-pro",
@@ -101,7 +101,7 @@
       "openrouter_id": "google/gemini-3.8-flash",
       "input_per_1m": 0.825,
       "output_per_1m": 4.125,
-      "cached_input_per_1m": 0.206
+      "cached_input_per_1m": 0.0825
     },
     {
       "id": "deepseek-v4-pro",
@@ -110,7 +110,7 @@
       "openrouter_id": "deepseek/deepseek-v4-pro",
       "input_per_1m": 0.89,
       "output_per_1m": 1.5069,
-      "cached_input_per_1m": 0.22
+      "cached_input_per_1m": 0.2
     },
     {
       "id": "deepseek-v4.1-flash",
@@ -119,7 +119,7 @@
       "openrouter_id": "deepseek/deepseek-v4.1-flash",
       "input_per_1m": 0.0503,
       "output_per_1m": 0.48,
-      "cached_input_per_1m": 0.013
+      "cached_input_per_1m": 0.018
     }
   ],
   "cloud_gpus": [
@@ -177,7 +177,7 @@
       "gpu": "L40S 48GB",
       "vram_gb": 48,
       "provider": "Vast.ai",
-      "hourly_usd": 0.67,
+      "hourly_usd": 0.73,
       "tier": "Marketplace On-Demand",
       "is_affiliate": true,
       "affiliate_key": "vastai",
@@ -257,7 +257,7 @@
       "gpu": "H100 80GB",
       "vram_gb": 80,
       "provider": "Vast.ai",
-      "hourly_usd": 2.31,
+      "hourly_usd": 2.0,
       "tier": "Marketplace SXM/PCIe",
       "is_affiliate": true,
       "affiliate_key": "vastai",
