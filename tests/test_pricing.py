@@ -184,6 +184,62 @@ class TestComputeLedger(unittest.TestCase):
         self.assertIn("WebApplication", graph_types)
         self.assertIn("FAQPage", graph_types)
 
+    def test_cached_input_sync_and_scenario_utm_deeplinks(self):
+        baseline = json.loads((ROOT / "data" / "pricing.json").read_text(encoding="utf-8"))
+        target_api = baseline["llm_apis"][0]
+        or_id = target_api["openrouter_id"]
+        old_in = float(target_api["input_per_1m"])
+        old_out = float(target_api["output_per_1m"])
+        old_cached = float(target_api["cached_input_per_1m"])
+        expected_ratio = old_cached / old_in
+
+        # 1. Ratio preservation when input_cache_read is omitted
+        bumped_in = round(old_in * 0.80, 4)
+        updated_ratio, _ = apply_openrouter_updates(
+            baseline,
+            {
+                or_id: {
+                    "pricing": {
+                        "prompt": str(bumped_in / 1_000_000),
+                        "completion": str(old_out / 1_000_000),
+                    }
+                }
+            },
+        )
+        m_ratio = next(m for m in updated_ratio["llm_apis"] if m["openrouter_id"] == or_id)
+        self.assertEqual(m_ratio["input_per_1m"], bumped_in)
+        self.assertAlmostEqual(m_ratio["cached_input_per_1m"], round(bumped_in * expected_ratio, 4), places=4)
+        self.assertLessEqual(m_ratio["cached_input_per_1m"], m_ratio["input_per_1m"])
+
+        # 2. Explicit input_cache_read field from OpenRouter
+        explicit_cache = round(bumped_in * 0.10, 4)
+        updated_explicit, _ = apply_openrouter_updates(
+            baseline,
+            {
+                or_id: {
+                    "pricing": {
+                        "prompt": str(bumped_in / 1_000_000),
+                        "completion": str(old_out / 1_000_000),
+                        "input_cache_read": str(explicit_cache / 1_000_000),
+                    }
+                }
+            },
+        )
+        m_exp = next(m for m in updated_explicit["llm_apis"] if m["openrouter_id"] == or_id)
+        self.assertEqual(m_exp["cached_input_per_1m"], explicit_cache)
+
+        # 3. Deep-link URLSearchParams + Copy Scenario Link + 4 Gumroad UTM IDs
+        app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="copy-scenario-btn"', index_html)
+        self.assertIn("Copy Scenario Link", index_html)
+        self.assertIn("URLSearchParams", app_js)
+        self.assertIn("utm_source", app_js)
+        self.assertIn("calc_", app_js)
+        for gid in ("cta-tier-free", "cta-tier-pro", "cta-tier-teardown", "cta-footer-gumroad"):
+            self.assertIn(gid, app_js)
+            self.assertIn(f'id="{gid}"', index_html)
+
 
 if __name__ == "__main__":
     unittest.main()

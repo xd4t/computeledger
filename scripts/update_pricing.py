@@ -136,11 +136,37 @@ def apply_openrouter_updates(data: dict, or_models: dict[str, dict]) -> tuple[di
             )
             continue
 
-        if new_in != api["input_per_1m"] or new_out != api["output_per_1m"]:
+        old_in = float(api["input_per_1m"])
+        old_cached = float(api.get("cached_input_per_1m", old_in))
+        raw_cache_read = pricing.get("input_cache_read")
+        new_cached: float | None = None
+        if raw_cache_read is not None:
+            try:
+                cand_cached = round(float(raw_cache_read) * 1_000_000, 4)
+                if 0.0 <= cand_cached <= new_in:
+                    new_cached = cand_cached
+            except (TypeError, ValueError):
+                new_cached = None
+
+        if new_cached is None:
+            if new_in != old_in:
+                ratio = (old_cached / old_in) if old_in > 0 else 1.0
+                new_cached = round(min(new_in, max(0.0, new_in * ratio)), 4)
+            else:
+                new_cached = min(new_in, old_cached)
+
+        if (
+            new_in != api["input_per_1m"]
+            or new_out != api["output_per_1m"]
+            or new_cached != api.get("cached_input_per_1m")
+        ):
             api["input_per_1m"] = new_in
             api["output_per_1m"] = new_out
+            api["cached_input_per_1m"] = new_cached
             changed = True
-            notes.append(f"Updated {or_id}: in=${new_in}/1M, out=${new_out}/1M")
+            notes.append(
+                f"Updated {or_id}: in=${new_in}/1M, out=${new_out}/1M, cached_in=${new_cached}/1M"
+            )
 
     if changed:
         updated["updated_utc"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
