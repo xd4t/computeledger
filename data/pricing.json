@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_utc": "2026-12-19T09:01:45Z",
+  "updated_utc": "2026-12-20T09:13:20Z",
   "source": "ComputeLedger Verified Baseline + OpenRouter + Vast.ai Live",
   "subscriptions": [
     {
@@ -207,7 +207,7 @@
       "gpu": "A100 80GB",
       "vram_gb": 80,
       "provider": "Vast.ai",
-      "hourly_usd": 0.89,
+      "hourly_usd": 0.87,
       "tier": "Marketplace On-Demand",
       "is_affiliate": true,
       "affiliate_key": "vastai",
@@ -257,7 +257,7 @@
       "gpu": "H100 80GB",
       "vram_gb": 80,
       "provider": "Vast.ai",
-      "hourly_usd": 2.45,
+      "hourly_usd": 2.16,
       "tier": "Marketplace SXM/PCIe",
       "is_affiliate": true,
       "affiliate_key": "vastai",
