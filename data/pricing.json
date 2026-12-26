@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_utc": "2026-12-25T10:10:23Z",
+  "updated_utc": "2026-12-26T09:41:32Z",
   "source": "ComputeLedger Verified Baseline + OpenRouter + Vast.ai Live",
   "subscriptions": [
     {
@@ -118,7 +118,7 @@
       "provider": "DeepSeek",
       "openrouter_id": "deepseek/deepseek-v4.1-flash",
       "input_per_1m": 0.05,
-      "output_per_1m": 0.48,
+      "output_per_1m": 0.24,
       "cached_input_per_1m": 0.018
     }
   ],
@@ -147,7 +147,7 @@
       "gpu": "RTX 4090 24GB",
       "vram_gb": 24,
       "provider": "Vast.ai",
-      "hourly_usd": 0.37,
+      "hourly_usd": 0.38,
       "tier": "Marketplace On-Demand",
       "is_affiliate": true,
       "affiliate_key": "vastai",
@@ -257,7 +257,7 @@
       "gpu": "H100 80GB",
       "vram_gb": 80,
       "provider": "Vast.ai",
-      "hourly_usd": 2.34,
+      "hourly_usd": 2.16,
       "tier": "Marketplace SXM/PCIe",
       "is_affiliate": true,
       "affiliate_key": "vastai",
